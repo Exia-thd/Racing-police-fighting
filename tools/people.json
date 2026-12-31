@@ -1,0 +1,11 @@
+{
+  "models": {
+    "me": { "from": "Male_Adult_10", "tex": "" },
+    "fist": { "from": "Police_Male_03", "tex": "m172_" },
+    "baton": { "from": "Police_Male_01", "tex": "" },
+    "taser": { "from": "Police_Male_06", "tex": "" },
+    "shield": { "from": "Police_Male_02", "tex": "" },
+    "captain": { "from": "Police_Male_04", "tex": "" }
+  },
+  "clips": ["fighting-idle", "idle-a", "fighting-left-jab", "punch-cross", "melee-hook", "two-handed-overhead-slam", "kick-front", "kick-breach", "defend", "dodge-left", "dodge-right", "dodge-back", "roll", "hit-chest", "hit-head", "hit-knockback", "dizzy", "death-a", "death-b", "laytoidle", "sword-regular-a", "sword-attack", "pistol-idle-aim", "pistol-shoot", "idle-shield", "shield-oneshot", "idle-shield-break", "push", "jog", "sprint", "walk", "walk-backwards", "strafe-left", "strafe-right", "open-door", "climbup-1m-rm", "slide", "rest-pose"]
+}

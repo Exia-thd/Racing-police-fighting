@@ -21,7 +21,24 @@ Cập nhật 2026-12-31. Chỉ liệt kê thứ có trong `public/assets`.
 Car Concept: đã gỡ logo Khronos và 3D Commerce khỏi lốp, thân xe và khoang lái, vì giấy phép không gồm logo.
 Các xe khác: không vẽ lớp phù hiệu.
 
+## Phải kèm dòng bản quyền (MIT)
+
+Nhân vật trong `public/assets/people`, lấy từ [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), Copyright (c) 2020 Microsoft. Nguyên văn giấy phép: `public/assets/people/LICENSE-rocketbox.txt`, phải đi kèm mọi bản phát hành.
+
+| Tệp | Mô hình | Vai |
+|---|---|---|
+| me | Male_Adult_10 | Người chơi |
+| fist | Police_Male_03 | Cảnh sát tay không |
+| baton | Police_Male_01 | Cảnh sát dùi cui |
+| taser | Police_Male_06 | Cảnh sát súng điện |
+| shield | Police_Male_02 | Lính khiên |
+| captain | Police_Male_04 | Đội trưởng |
+
+Đã sửa: bỏ súng, gộp xương mặt vào đầu, đổi sang mét, thu nhỏ ảnh sang WebP. Dùi cui, súng điện và khiên tự làm bằng mã.
+
 ## Không bắt buộc ghi công (CC0)
+
+[Mesh2Motion](https://github.com/Mesh2Motion/mesh2motion-app) (phần mỹ thuật ghi CC0 trong README và LICENSE-CC0): 36 động tác trong `people/clips.glb`, đã chuyển sang bộ xương Rocketbox bằng `tools/pack-people.mjs`.
 
 [Poly Haven](https://polyhaven.com/license): mặt tiền chung cư và nhà máy, thang thoát hiểm, đèn đường, rào bê tông, trụ nước, túi rác, tủ điện; các bộ ảnh nhựa đường, gạch, bê tông, vữa; 10 ảnh bầu trời.
 

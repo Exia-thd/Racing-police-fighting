@@ -11,6 +11,8 @@ export const model = (n: string): Promise<Model> => track(L.loadAsync(`${base}as
   for (const p of parts) for (const k of ['map', 'normalMap', 'roughnessMap'] as const) if (p.mat[k]) p.mat[k]!.anisotropy = 8;
   return { parts, extras: g.scene.userData };
 });
+/** Nguyên cảnh GLB, dùng cho nhân vật có xương. */
+export const gltf = (n: string) => track(L.loadAsync(`${base}assets/${n}.glb`));
 export const tex = (n: string, srgb = false) => track(TL.loadAsync(`${base}assets/tex/${n}.webp`)).then(t => { t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = T.SRGBColorSpace; return t; });
 export const hdr = (n: string) => track(new RGBELoader().loadAsync(`${base}assets/tex/${n}.hdr`)).then(t => { t.mapping = T.EquirectangularReflectionMapping; return t; });
 export const json = (n: string) => track(fetch(`${base}data/${n}.json`).then(r => r.json()));

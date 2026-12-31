@@ -87,14 +87,16 @@ export class Fight {
   private keep: FootInput | null = null;
   private lose(why: string) { this.over = 'lose'; this.why = why; }
 
+  /** Đòn bấm sớm khi động tác trước chưa xong: giữ lại một lát rồi tung ngay khi rảnh. */
+  private early: { a: 'light' | 'heavy' | 'grab' | 'dodge'; t: number } | null = null;
   private player(dt: number, i: FootInput) {
-    const m = this.me; m.since += dt; const fresh = i.block && !this.prevBlock; this.prevBlock = i.block; if (fresh) this.asked = 0; else this.asked += dt;
+    const m = this.me, ask = i.dodge ? 'dodge' : i.heavy ? 'heavy' : i.grab ? 'grab' : i.light ? 'light' : null; if (ask) this.early = { a: ask, t: .3 }; else if (this.early && (this.early.t -= dt) <= 0) this.early = null; if (this.early && !ask) i = { ...i, [this.early.a]: true }; m.since += dt; const fresh = i.block && !this.prevBlock; this.prevBlock = i.block; if (fresh) this.asked = 0; else this.asked += dt;
     const l = Math.hypot(i.x, i.z), mx = l > .01 ? i.x / Math.max(1, l) : 0, mz = l > .01 ? i.z / Math.max(1, l) : 0;
-    if (i.dodge && ['idle', 'block', 'light'].includes(m.act) && m.rest <= 0) { m.dx = l > .01 ? mx : -Math.sin(m.yaw); m.dz = l > .01 ? mz : -Math.cos(m.yaw); m.set('dodge', DODGE); m.rest = DODGE + .22; m.climb = this.cars().some(c => { const g = carGap(c, m.x, m.z); return g.d < 1 && m.dx * g.nx + m.dz * g.nz < -.4; }); return; } m.rest -= dt;
+    if (i.dodge && ['idle', 'block', 'light'].includes(m.act) && m.rest <= 0) { m.dx = l > .01 ? mx : -Math.sin(m.yaw); this.early = null; m.dz = l > .01 ? mz : -Math.cos(m.yaw); m.set('dodge', DODGE); m.rest = DODGE + .22; m.climb = this.cars().some(c => { const g = carGap(c, m.x, m.z); return g.d < 1 && m.dx * g.nx + m.dz * g.nz < -.4; }); return; } m.rest -= dt;
     if (m.busy) { if (m.act === 'dodge') { m.vx = m.dx * 7; m.vz = m.dz * 7; } else if (m.act === 'enter' && m.t >= ENTER) this.over = this.taken ? 'steal' : 'back'; return; }
     m.act = i.block ? 'block' : 'idle'; const v = i.block ? 1.6 : 4.8; m.vx = mx * v; m.vz = mz * v;
     if (i.car) { const own = this.reach(this.car), other = this.clear ? this.foes.map(f => f.car!).find(c => this.reach(c)) : undefined; if ((own || other) && this.open) { this.taken = own ? null : other!; m.set('enter'); m.vx = m.vz = 0; return; } }
-    const go = (a: 'light' | 'heavy' | 'grab') => { m.target = this.pick(mx, mz, MOVES[a].reach + 1.1); let act: Act = a; if (a === 'grab' && m.target && this.weak(m.target)) act = 'finish'; m.set(act, MOVES[act as keyof typeof MOVES].wind + MOVES[act as keyof typeof MOVES].rec); m.combo = a === 'light' && m.since < .75 ? m.combo % 3 + 1 : 1; m.since = 0; if (m.target) m.yaw = Math.atan2(m.target.x - m.x, m.target.z - m.z); this.say('swing', m); };
+    const go = (a: 'light' | 'heavy' | 'grab') => { this.early = null; m.target = this.pick(mx, mz, MOVES[a].reach + 1.1); let act: Act = a; if (a === 'grab' && m.target && this.weak(m.target)) act = 'finish'; m.set(act, MOVES[act as keyof typeof MOVES].wind + MOVES[act as keyof typeof MOVES].rec); m.combo = a === 'light' && m.since < .75 ? m.combo % 3 + 1 : 1; m.since = 0; if (m.target) m.yaw = Math.atan2(m.target.x - m.x, m.target.z - m.z); this.say('swing', m); };
     if (i.heavy) go('heavy'); else if (i.light) go('light'); else if (i.grab) go('grab');
     else { const f = this.pick(0, 0, 3.6), a = f ? Math.atan2(f.x - m.x, f.z - m.z) : l > .01 ? Math.atan2(mx, mz) : m.yaw; m.yaw += wrap(a - m.yaw) * Math.min(1, dt * 13); }
   }
