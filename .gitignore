@@ -1,0 +1,7 @@
+node_modules
+dist
+raw
+*.log
+tests/out
+
+release-win-x64

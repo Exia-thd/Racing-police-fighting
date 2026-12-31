@@ -1,0 +1,6 @@
+{
+  "_ghi_chu": "Thông số lái và truy đuổi, tách khỏi code để sau này mang sang engine khác. Đơn vị: mét, giây, radian.",
+  "player": { "mass": 1450, "accel": 13.5, "brake": 26, "reverse": 7, "drag": 0.0026, "roll": 0.22, "topSpeed": 74, "grip": 9.5, "driftGrip": 2.1, "steer": 2.5, "steerHigh": 0.95, "nitroAccel": 13, "nitroTime": 5, "nitroFill": 0.09 },
+  "cop": { "accel": 13, "brake": 24, "reverse": 7, "drag": 0.0027, "roll": 0.22, "topSpeed": 66, "grip": 9, "driftGrip": 3, "steer": 2.4, "steerHigh": 1.0, "nitroAccel": 0, "nitroTime": 1, "nitroFill": 0 },
+  "chase": { "cops": 8, "respawnFar": 230 }
+}

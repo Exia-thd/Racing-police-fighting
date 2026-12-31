@@ -1,0 +1,7 @@
+// Vẽ icon game: xe nhìn từ sau, đèn xanh đỏ. Ra electron/icon.png và icon.ico.
+import sharp from 'sharp'; import fs from 'node:fs';
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><linearGradient id="g" x2="1"><stop stop-color="#d3202c"/><stop offset=".5" stop-color="#17120f"/><stop offset="1" stop-color="#1f56e0"/></linearGradient></defs><rect width="256" height="256" rx="44" fill="url(#g)"/><path d="M78 100 98 62h60l20 38 26 16v66H52v-66z" fill="#f2a53a"/><path d="M92 100l13-26h46l13 26z" fill="#17120f"/><rect x="62" y="126" width="42" height="14" rx="4" fill="#d3202c"/><rect x="152" y="126" width="42" height="14" rx="4" fill="#d3202c"/><rect x="104" y="152" width="48" height="18" rx="3" fill="#17120f"/><rect x="58" y="178" width="34" height="28" rx="6" fill="#0b0a09"/><rect x="164" y="178" width="34" height="28" rx="6" fill="#0b0a09"/></svg>`;
+const sizes = [16, 32, 48, 256], png = await Promise.all(sizes.map(s => sharp(Buffer.from(svg), { density: 288 }).resize(s, s).png().toBuffer()));
+const head = Buffer.alloc(6 + 16 * sizes.length); head.writeUInt16LE(1, 2); head.writeUInt16LE(sizes.length, 4); let at = head.length;
+sizes.forEach((s, i) => { const o = 6 + 16 * i; head[o] = head[o + 1] = s % 256; head.writeUInt16LE(1, o + 4); head.writeUInt16LE(32, o + 6); head.writeUInt32LE(png[i].length, o + 8); head.writeUInt32LE(at, o + 12); at += png[i].length; });
+fs.writeFileSync('electron/icon.png', png[3]); fs.writeFileSync('electron/icon.ico', Buffer.concat([head, ...png]));

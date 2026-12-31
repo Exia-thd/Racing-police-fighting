@@ -1,0 +1,35 @@
+# Nguồn và giấy phép tài nguyên
+
+Cập nhật 2026-12-31. Chỉ liệt kê thứ có trong `public/assets`.
+
+## Phải ghi công (CC-BY 4.0)
+
+| Tệp | Mô hình | Tác giả | Nguồn |
+|---|---|---|---|
+| player | Car Concept | Eric Chadwick (Khronos), dựa trên xe CC0 của Unity Fan | [glTF Sample Assets](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept) |
+| cop | Fairheaven Cop Cruiser | DanielZhabotinsky | [Sketchfab](https://sketchfab.com/3d-models/61766c1e6e1e4b2b803c174f33433a74), tải qua bản chép Objaverse |
+| armored | MD '84 Armored | DanielZhabotinsky | [Sketchfab](https://sketchfab.com/3d-models/26e809cce40e4359a3199649f12ef295), tải qua bản chép Objaverse |
+| phoenix | Phoenix 455 '71 | DanielZhabotinsky | [Sketchfab](https://sketchfab.com/3d-models/955edc733c6d44fabc0ad7c246a15896), tải qua bản chép Objaverse |
+| taxi | (xem trang nguồn) | DanielZhabotinsky | [Sketchfab](https://sketchfab.com/3d-models/9e8f92a215784f3d8aaaaeab1bef54c4), tải qua bản chép Objaverse |
+| kiri | Kiri '86 | DanielZhabotinsky | [Sketchfab](https://sketchfab.com/3d-models/5c17c582ef9549798f694b660feea42a), tải qua bản chép Objaverse |
+| fair84 | (xem trang nguồn) | DanielZhabotinsky | [Sketchfab](https://sketchfab.com/3d-models/aa0becb6e854422596cac6b21bf79787), tải qua bản chép Objaverse |
+| lct07 | (xem trang nguồn) | DanielZhabotinsky | [Sketchfab](https://sketchfab.com/3d-models/3be03b6a43aa41898c9ca806b8787052), tải qua bản chép Objaverse |
+| shvan | (xem trang nguồn) | DanielZhabotinsky | [Sketchfab](https://sketchfab.com/3d-models/09d718c9cf72401b8534d265a06a803f), tải qua bản chép Objaverse |
+| milano | (xem trang nguồn) | DanielZhabotinsky | [Sketchfab](https://sketchfab.com/3d-models/122a22d210234596ad23623588d0d166), tải qua bản chép Objaverse |
+
+Đã sửa: giảm lưới, đổi cỡ và hướng, tách bánh xe, nén ảnh sang WebP, thay vật liệu sơn và kính.
+Car Concept: đã gỡ logo Khronos và 3D Commerce khỏi lốp, thân xe và khoang lái, vì giấy phép không gồm logo.
+Các xe khác: không vẽ lớp phù hiệu.
+
+## Không bắt buộc ghi công (CC0)
+
+[Poly Haven](https://polyhaven.com/license): mặt tiền chung cư và nhà máy, thang thoát hiểm, đèn đường, rào bê tông, trụ nước, túi rác, tủ điện; các bộ ảnh nhựa đường, gạch, bê tông, vữa; 10 ảnh bầu trời.
+
+## Tự làm
+
+Tháp kính, container, biển hiệu, cổng, mưa, tuyết, cát và mọi hiệu ứng đều vẽ bằng mã.
+
+## Cần làm trước khi phát hành
+
+- Thêm trang ghi công trong game cho các mô hình CC-BY.
+- Mở lại trang nguồn từng xe để chép đúng tên mô hình và xác nhận giấy phép chưa đổi.

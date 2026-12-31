@@ -1,0 +1,16 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Racing Police Fighting</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/src/style.css"></head>
+<body><canvas id="view"></canvas>
+<div id="hud" hidden>
+  <div id="task"><b id="tname"></b><span id="tgoal"></span><div id="tnum"></div></div>
+  <div id="mid"><div id="arrow" hidden><i></i><span id="dist"></span></div><div id="count"></div><div id="note"></div></div>
+  <div id="bust" hidden><span id="bustT">SẮP BỊ BẮT</span><div class="bar"><div id="bustB"></div></div></div>
+  <div id="speed"><b id="kmh">0</b><span>km/h</span><i id="gear">N</i><div class="bar"><div id="nitro"></div></div></div>
+  <div id="heat"><canvas id="map" width="440" height="440"></canvas><div><b id="stars"></b><small id="near"></small></div></div>
+  <pre id="perf" hidden></pre>
+  <div id="keys">W A S D lái · Space phanh tay · Shift nitro · C góc nhìn · R đặt lại xe · Esc tạm dừng · Chuột nhìn quanh, trái nitro, phải nhìn sau, lăn kéo gần xa · 1 2 3 4 đồ họa · F1 thông số · H ẩn dòng này</div>
+</div>
+<div id="menu" hidden><header><h1>Racing Police Fighting</h1><p id="total"></p><label>Đồ họa <select id="qual"><option value="0">Thấp</option><option value="1">Vừa</option><option value="2">Cao</option><option value="3">Tối đa</option></select></label><button id="quit" class="ghost" hidden>Thoát game</button></header>
+  <nav id="maps" aria-label="Chọn map"></nav><section><div id="maphead"><h2 id="mapname"></h2><button id="free" class="ghost">Chạy tự do</button></div><ol id="levels"></ol></section></div>
+<div id="panel" hidden><div id="card"><h2 id="ptitle"></h2><p id="pwhy"></p><div id="pstars"></div><p id="pinfo"></p><div id="pbtn"></div></div></div>
+<div id="load"><h1>Racing Police Fighting</h1><p id="msg">Đang tải…</p><div class="bar"><div id="prog"></div></div></div>
+<script type="module" src="/src/main.ts"></script></body></html>
