@@ -44,6 +44,8 @@ Nhân vật trong `public/assets/people`, lấy từ [Microsoft Rocketbox](https
 
 ## Tự làm
 
+Toàn bộ âm thanh (động cơ, còi hú, va chạm, lốp, đấm, mưa) tổng hợp bằng mã, không dùng tệp thu âm.
+
 Tháp kính, container, biển hiệu, cổng, mưa, tuyết, cát và mọi hiệu ứng đều vẽ bằng mã.
 
 ## Cần làm trước khi phát hành

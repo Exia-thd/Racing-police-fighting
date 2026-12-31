@@ -4,6 +4,14 @@ Tệp này là bản giao việc cho Claude Code trên máy khác. Mở Claude C
 
 Máy cần có Git, Node 24, Chrome và tài khoản GitHub vào được kho này. Trả lời chủ dự án bằng tiếng Việt, ngắn, dễ hiểu; gọi anh, xưng em.
 
+## Kết quả (bản 0.3.0)
+
+Năm chặng dưới đây đã làm xong trên nhánh `feat/danh-nhau`. Khác với bản giao việc:
+
+- Trận do máy đánh khá thường chỉ 7–17 giây, ngắn hơn mức 20–40 giây.
+- FPS mới so trên Intel UHD Graphics 630 (xem `docs/PLAN.md` mục 5), chưa đo trên GTX 970M.
+- Phải hạ ít nhất nửa số cảnh sát mới được lên lại xe, để không bấm F xuống rồi lên ngay.
+
 ## Bối cảnh
 
 - Game đua xe trốn cảnh sát kiểu Need for Speed Most Wanted 2005, thêm đánh nhau với cớm. Three.js 0.172, TypeScript, Vite, đóng exe bằng Electron.

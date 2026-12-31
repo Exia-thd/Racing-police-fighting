@@ -1,13 +1,13 @@
 # Kế hoạch: game đua xe, bị cảnh sát truy đuổi và đánh trả
 
-Ngày lập: 2026-12-31. Trạng thái: anh đã chọn Three.js. Đã có bản chơi được với 10 map và 100 màn; **chưa có phần xuống xe đánh nhau**.
+Ngày lập: 2026-12-31. Trạng thái: anh đã chọn Three.js. Bản 0.3.0 chơi được 10 map, 100 màn, có đánh nhau với cảnh sát và âm thanh.
 
 ## 1. Tóm tắt
 
 - **Ý tưởng:** đua xe đường phố kiểu Need for Speed Most Wanted 2005. Khi bị ép dừng, người chơi không thua ngay mà được xuống xe đánh nhau với cảnh sát để thoát.
 - **Engine:** Three.js, chạy trên trình duyệt. Khi anh nâng máy thì tính chuyển sang Unity hoặc Unreal 5.
 - **Đồ họa trên máy anh (GTX 970M, 3 GB VRAM):** nhắm ngang GTA V mức High, 1080p, 60 FPS, trên một khu phố nhỏ hơn GTA V nhiều. Vượt GTA V thì chỉ làm được ở vài điểm (sơn xe, đường ướt, garage) hoặc trên card mạnh hơn.
-- **Đã làm:** lái, truy đuổi, 10 map, 100 màn. **Làm tiếp:** đánh nhau với cảnh sát, âm thanh.
+- **Đã làm:** lái, truy đuổi, 10 map, 100 màn, đánh nhau với cảnh sát, âm thanh. **Làm tiếp:** tiền truy nã, garage, nhạc.
 
 ## 2. Học gì từ Most Wanted 2005
 
@@ -80,6 +80,8 @@ FPS đo trên bản exe 0.2.0, GTX 970M, 1080p, mức Cao, máy tự lái với 
 | Chung Cư Mưa | 58 | Khu Công Nghiệp | 59 |
 | Khu Neon | 63 | Đại Đô Thị | 62 |
 
+Bản 0.3.0 so với 0.2.1, đo xen kẽ trên cùng một máy khác (Intel UHD Graphics 630, 1080p, mức Thấp, cùng cách đo): trung bình 26,2 so với 27,9 FPS, các lần đo của cùng một bản lệch nhau tới 4 FPS. Đi bộ với 4 cảnh sát chậm hơn ngồi trong xe khoảng 1 FPS. **Chưa đo trên GTX 970M.**
+
 Map rộng gấp 4–5 lần bản đầu nên chậm hơn khoảng 10 FPS. Khoảng 1% khung hình khựng 40–90 ms, chưa rõ nguyên nhân.
 
 ### Map và màn chơi
@@ -146,9 +148,9 @@ Bốn xe của DanielZhabotinsky cùng một phong cách với xe cảnh sát, n
 
 ### Còn thiếu
 
-- **Cảnh sát tuần tra mặc đồng phục:** chưa thấy mẫu tả thực đạt yêu cầu. Có thể phải dựng đồng phục trên thân người có sẵn. MetaHuman nay dùng được ngoài Unreal, nhưng nặng so với 3 GB VRAM.
+- **Nhân vật và động tác (đã xong):** Microsoft Rocketbox (MIT) và Mesh2Motion (CC0), thay cho các mẫu ở bảng trên.
 - **Trực thăng cảnh sát:** mẫu MD-902 tìm được có tên tệp giống đồ lấy từ game khác, nên tránh.
-- **Âm thanh động cơ, còi hú, đài cảnh sát, nhạc:** chưa tra.
+- **Âm thanh:** động cơ, còi hú, va chạm, lốp, đấm, mưa đã tổng hợp bằng mã trong `src/sound.ts`. Chưa có đài cảnh sát và nhạc.
 
 ### Quy tắc giấy phép
 
@@ -164,9 +166,9 @@ Bốn xe của DanielZhabotinsky cùng một phong cách với xe cảnh sát, n
 | Phần | Cách làm |
 |---|---|
 | Vật lý xe | Tự viết trong `src/drive.ts`, kiểu arcade |
-| Luật chơi | `src/world.ts`, `chase.ts`, `game.ts` không dính phần hình, nên máy chơi thử được cả 100 màn ngoài trình duyệt |
+| Luật chơi | `src/world.ts`, `chase.ts`, `game.ts`, `fight.ts` không dính phần hình, nên máy chơi thử được cả 100 màn ngoài trình duyệt |
 | Bản đồ | Lưới phố sinh từ `public/data/maps.json`, đổi map không tải lại trang |
-| Đánh nhau | Máy trạng thái, có khung thời gian cho ra đòn, trúng, phản đòn. Tự hút nhẹ về mục tiêu |
+| Đánh nhau | Máy trạng thái, có khung thời gian cho ra đòn, trúng, phản đòn. Tự hút nhẹ về mục tiêu. Luật ở `src/fight.ts`, hình ở `src/people.ts` |
 | Hư hỏng xe | Đã có móp méo đúng chỗ va, trầy sơn, nứt kính, tắt một bên đèn, khói và mảnh văng. Chưa ảnh hưởng tới sức xe |
 | Thông số | Nằm trong tệp JSON để chỉnh mà không sửa code |
 | Kiểm thử | Test logic chạy không cửa sổ. Bot tự lái đo FPS và tỷ lệ bị bắt. Không khóa chuột hay bật cửa sổ lên màn hình anh |
@@ -182,7 +184,7 @@ Mỗi giai đoạn có một điều kiện qua cửa. Chưa đạt thì sửa, 
 | **0. Đo máy (xong)** | Dựng một góc phố ướt với 1 xe và 8 xe cảnh sát, đo FPS và VRAM | Đạt 60 FPS ở 1080p, anh xem ảnh và ưng hướng hình |
 | **1. Cảm giác lái (xong bản đầu, chờ anh lái thử)** | 1 xe, đường thử khối xám, camera, drift, nitro, Speedbreaker | Anh chạy vòng vòng không mục tiêu mà vẫn thấy vui |
 | **2. Truy đuổi (xong bản đầu, chưa có tiền truy nã)** | AI cảnh sát mức 1–3, chốt chặn, thanh BẮT, cắt đuôi, tiền truy nã | Thua thì hiểu vì sao, và muốn thử lại |
-| **3. Đánh nhau** | Tay đôi, phản đòn, kết liễu bằng xe, xuống và lên xe, cướp xe cảnh sát | Vào và ra trận mượt, trận dưới 40 giây |
+| **3. Đánh nhau (xong bản đầu, chờ anh chơi thử)** | Tay đôi, phản đòn, kết liễu bằng xe, xuống và lên xe, cướp xe cảnh sát | Vào và ra trận mượt, trận dưới 40 giây |
 | **4. Bản chơi thử** | Một khu phố đạt chất lượng cuối, 1 cuộc đua, 1 đối thủ, âm thanh | 10 phút trọn vẹn, giữ 60 FPS. **Anh quyết làm tiếp hay không** |
 | **5. Mở rộng** | Đủ 2 × 2 km, 5 đối thủ, 6–8 xe, garage, nâng cấp, mức 4–5, trùm | Chơi được từ đầu đến cuối |
 | **6. Hoàn thiện** | Cân bằng, tay cầm, cài đặt đồ họa, trang ghi công, đóng gói | Không lỗi chặn, đủ giấy phép |
@@ -203,7 +205,7 @@ Mỗi giai đoạn có một điều kiện qua cửa. Chưa đạt thì sửa, 
 
 1. **Engine và máy:** đã chốt Three.js.
 2. **Mục đích:** bán, phát miễn phí hay chơi riêng? Plan đang giả định có thể bán, nên lọc giấy phép chặt.
-3. **Mô hình nhân vật:** cần cảnh sát và nhân vật chính có xương để làm phần đánh nhau.
+3. **Mô hình nhân vật:** đã có, từ Microsoft Rocketbox.
 
 ## Nguồn
 
