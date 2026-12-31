@@ -12,7 +12,7 @@ export class Land extends World {
   land = true; H = new Float32Array(GRID * GRID); /** 0 đất tự nhiên, 1 đất trong phố */ town = new Float32Array(GRID * GRID); nodes: Node[] = []; edges: Edge[] = []; lots: Lot[] = []; trees: Tree[] = []; peak = { x: 0, z: 0 };
   private seg = new Map<number, Seg[]>(); private lotCell = new Map<number, Lot[]>(); private ph: number[]; private r: () => number; private S: number;
   constructor(C: any) {
-    super(C); this.S = C.seed; const r = this.r = rng(C.seed * 31 + 7); this.ph = Array.from({ length: 8 }, () => r() * 6.283); const b = SIZE / 2 - 30; this.bounds = { x0: -b, x1: b, z0: -b, z1: b };
+    super(C); this.S = C.seed; const r = this.r = rng(C.seed * 31 + 7); this.ph = Array.from({ length: 8 }, () => r() * 6.283); const b = SIZE / 2 - 60; this.bounds = { x0: -b, x1: b, z0: -b, z1: b };
     this.city(); this.passes(); this.profile(); this.index(); this.carve(); this.build(); this.plant();
   }
   // Nhiễu ----------------------------------------------------------------------

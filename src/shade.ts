@@ -14,6 +14,7 @@ uniform vec3 uHead, uHeadD, uSun, uLamp, uFogC, uFogS; uniform float uFogD, uWin
 const vec2 uPitch = vec2(92., 74.), uHalf = vec2(37., 28.);
 uniform vec3 uPol[3]; uniform vec3 uPolC[3];
 float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+/* bảng màu neon: xanh lam và cam là chính, xen xanh dương, hồng, vàng, lục */ vec3 neonC(float h){ h = fract(h); return h < .32 ? vec3(.03, .72, 1.) : h < .50 ? vec3(1., .46, .05) : h < .66 ? vec3(.08, .28, 1.) : h < .78 ? vec3(1., .06, .42) : h < .90 ? vec3(1., .80, .10) : vec3(.12, 1., .52); }
 float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }
 /* Đèn đường đứng đều quanh mỗi ô phố nên tính thẳng bằng công thức, không tốn đèn thật. */
 vec3 lampAt(vec3 p, vec3 n){
@@ -22,12 +23,13 @@ vec3 lampAt(vec3 p, vec3 n){
   vec2 a = vec2((floor(q.x / 23.) + .5) * 23., sign(q.y) * e.y); a.x = clamp(a.x, -34.5, 34.5);
   vec2 b = vec2(sign(q.x) * e.x, clamp(floor(q.y / 24. + .5), -1., 1.) * 24.);
   vec3 d = vec3(a.x - q.x, 3.5 - p.y, a.y - q.y); float r = dot(d, d) + .4; s += uLamp * (max(dot(n, d), 0.) / sqrt(r) * .8 + .2) / r;
-  d = vec3(b.x - q.x, 3.5 - p.y, b.y - q.y); r = dot(d, d) + .4; s += uLamp * (max(dot(n, d), 0.) / sqrt(r) * .8 + .2) / r;
+  d = vec3(b.x - q.x, 3.5 - p.y, b.y - q.y); r = dot(d, d) + .4; s += vec3(.12, .75, 1.) * dot(uLamp, vec3(.5)) * (max(dot(n, d), 0.) / sqrt(r) * .8 + .2) / r;
   return s * 9.;
 }
 vec3 extraLight(vec3 p, vec3 n){
   vec3 s = lampAt(p, n);
   for (int i = 0; i < 3; i++){ vec3 d = uPol[i] - p; float r = dot(d, d) + 1.5; s += uPolC[i] * (max(dot(n, d), 0.) / sqrt(r) + .12) / r; }
+  /* đèn gầm xe người chơi */ { vec3 g = uHead - vec3(uHeadD.x, 0., uHeadD.z) * 2.1 - vec3(0., .45, 0.) - p; float r = dot(g, g); if (r < 60.) s += mix(vec3(.08, .25, 1.), vec3(.05, .8, 1.), .5 + .5 * sin(dot(g.xz, uHeadD.xz) * .9)) * 7. / (1.5 + r * r * .16); }
   vec3 d = p - uHead; float l = length(d) + .01; d /= l; float c = dot(d, uHeadD);
   s += vec3(1., .93, .8) * uHeadI * smoothstep(.86, .985, c) * (.25 + max(-dot(n, d), 0.) * 2.) * 26. / (l * l * .5 + 22.);
   return s;

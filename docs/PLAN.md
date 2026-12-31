@@ -1,6 +1,6 @@
 # Kế hoạch: game đua xe, bị cảnh sát truy đuổi và đánh trả
 
-Ngày lập: 2026-12-31. Trạng thái: anh đã chọn Three.js. Bản 0.6.0 chơi được 10 map, 100 màn, thế giới mở bản thử, có drift kiểu arcade, có đánh nhau với cảnh sát và âm thanh.
+Ngày lập: 2026-12-31. Trạng thái: anh đã chọn Three.js. Bản 0.7.0 chơi được 10 map, 100 màn, thế giới mở bản thử, có drift kiểu arcade, phong cách đêm neon, cảnh ngoài biên map, có đánh nhau với cảnh sát và âm thanh.
 
 ## 1. Tóm tắt
 

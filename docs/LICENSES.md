@@ -52,7 +52,7 @@ Thế giới mở: địa hình, đường, nhà, cây và biển đều sinh b�
 
 Toàn bộ âm thanh (động cơ, còi hú, va chạm, lốp, đấm, mưa) tổng hợp bằng mã, không dùng tệp thu âm.
 
-Tháp kính, container, biển hiệu, cổng, mưa, tuyết, cát và mọi hiệu ứng đều vẽ bằng mã.
+Tháp kính, siêu đô thị phía xa, xe bay, bảng neon (tên hiệu tự đặt), hàng rào năng lượng, container, biển hiệu, cổng, mưa, tuyết, cát và mọi hiệu ứng đều vẽ bằng mã.
 
 ## Cần làm trước khi phát hành
 

@@ -1,0 +1,9 @@
+// Lao thẳng vào bốn biên của thế giới mở: xe phải ở trong biên, trên mặt đất. node tests/border.mjs [hạt giống,...]
+import { createServer } from 'vite'; import fs from 'node:fs';
+const s = await createServer({ configFile: false, server: { middlewareMode: true, hmr: false, ws: false, watch: null }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true } }), { Land } = await s.ssrLoadModule('/src/land.ts'), { Game, Bot } = await s.ssrLoadModule('/src/game.ts'), T = JSON.parse(fs.readFileSync('public/data/tuning.json', 'utf8')); let bad = 0;
+for (const seed of (process.argv[2] ?? '1,77,500').split(',').map(Number)) for (const [ten, vx, vz] of [['bắc', 0, 1], ['nam', 0, -1], ['đông', 1, 0], ['tây', -1, 0]]) {
+  const w = new Land({ land: true, seed, traffic: 0, parked: 0 }), g = new Game(w, T, { n: 0, map: 1000 + seed, kind: 'free', seed: 7, cops: 0, heat: 5, rivals: 0, skill: 0, nodes: 3, need: 0, limit: 0, stars: [0, 0], copTop: .9, cool: 9, bustTime: 1e9 }), me = g.me, B = w.bounds, idle = new Bot(g, .8).input(1 / 120); g.wait = 0;
+  me.place(vx ? (vx > 0 ? B.x1 : B.x0) - vx * 60 : -600, vz ? (vz > 0 ? B.z1 : B.z0) - vz * 60 : 0, Math.atan2(vx, vz)); let out = 0, deep = 0, hit = 0, nan = false;
+  for (let k = 0; k < 120 * 12; k++) { g.step(1 / 120, { ...idle, gas: 1, throttle: 1, steer: 0, brake: 0 }); out = Math.max(out, me.x - B.x1, B.x0 - me.x, me.z - B.z1, B.z0 - me.z); deep = Math.max(deep, w.ground(me.x, me.z) - me.y); if (/Biên giới/.test(g.msg)) hit++; if (!isFinite(me.x + me.y + me.z)) { nan = true; break; } }
+  const fail = nan || out > 3 || deep > 2; bad += fail ? 1 : 0; console.log(fail ? 'HỎNG' : 'ĐẠT ', 'map', seed, ten, 'vượt biên', out.toFixed(1), 'm; lún', deep.toFixed(1), 'm; chạm rào', hit ? 'có' : 'KHÔNG'); }
+await s.close(); process.exit(bad ? 1 : 0);

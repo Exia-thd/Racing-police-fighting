@@ -92,7 +92,7 @@ export class Game {
   }
   private last = 0; private turn = 0;
   /** Thế giới mở: dời dần xe dân ở quá xa, và kéo xe lên bờ khi lao xuống biển hoặc ra khỏi map. */
-  private far(dt: number) { if (this.w.C.curb) this.curb(); const me = this.me, o = this.traffic[this.turn++ % Math.max(1, this.traffic.length)]; if (o && Math.hypot(o.c.x - me.x, o.c.z - me.z) > 680) this.join(o, 260); const b = this.w.bounds, out = me.x < b.x0 || me.x > b.x1 || me.z < b.z0 || me.z > b.z1; this.wet = me.y < -.7 || out ? this.wet + dt : 0; if (this.wet > 1.2) { this.wet = 0; this.rescue(); this.say(out ? 'Hết đường: đưa xe về phố' : 'Xe rơi xuống biển: đã kéo lên bờ'); } }
+  private far(dt: number) { if (this.w.C.curb) this.curb(); const me = this.me, o = this.traffic[this.turn++ % Math.max(1, this.traffic.length)]; if (o && Math.hypot(o.c.x - me.x, o.c.z - me.z) > 680) this.join(o, 260); const b = this.w.bounds, x = Math.max(b.x0 + 2, Math.min(b.x1 - 2, me.x)), z = Math.max(b.z0 + 2, Math.min(b.z1 - 2, me.z)); /* hàng rào năng lượng: bật xe trở vào, không cho lao ra ngoài */ if (x !== me.x) { me.x = x; me.vx *= -.35; } if (z !== me.z) { me.z = z; me.vz *= -.35; } if (Math.min(x - b.x0, b.x1 - x, z - b.z0, b.z1 - z) < 2.01) this.say('Biên giới thành phố: rào năng lượng chặn lại'); this.wet = me.y < -.7 ? this.wet + dt : 0; if (this.wet > 1.2) { this.wet = 0; this.rescue(); this.say('Xe rơi xuống biển: đã kéo lên bờ'); } }
   private wet = 0;
   private drive(c: Rival, dt: number, n: number) {
     const g = this.gates[c.gate]; if (!g) { c.step(dt, { gas: 0, brake: c.fwd > 2 ? .6 : 0, steer: 0, hand: false, nitro: false }, this.w.near(c.x, c.z)); return; } if (this.passed(c, g)) { c.gate++; if (c.gate >= this.gates.length) c.fin = this.t; return; }

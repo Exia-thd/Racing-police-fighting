@@ -1,6 +1,6 @@
 import * as T from 'three';
 const VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';
-/** Hậu kỳ: MSAA HDR → bloom nhiều tầng + tia nắng → nhòe chuyển động → chỉnh màu vàng nâu kiểu Most Wanted. */
+/** Hậu kỳ: MSAA HDR → bloom nhiều tầng + tia nắng → nhòe chuyển động → chỉnh màu neon. */
 export class Post {
   scene!: T.WebGLRenderTarget; private mips: T.WebGLRenderTarget[] = []; private q = new T.Mesh(new T.PlaneGeometry(2, 2)); private s = new T.Scene(); private c = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); samples = 4; blurOn = true; /** số mẫu bóng khe, 0 là tắt */ aoN = 0; private aoT: T.WebGLRenderTarget | null = null; private aoB: T.WebGLRenderTarget | null = null; private ldr: T.WebGLRenderTarget | null = null; soft = true;
   /** Bóng tối ở khe và chân vật (AO): vẽ ở nửa độ nét từ ảnh độ sâu, rồi làm mượt có giữ mép. */
@@ -35,12 +35,11 @@ export class Post {
       if (uAO > 0.) { float a = texture2D(tA, vUv).r; c *= mix(vec3(1.), mix(vec3(a), pow(vec3(a), vec3(.86, 1., 1.06)), .5), uAO); }
       vec3 b = texture2D(tB, vUv).rgb;
       if (uSunP.z > 0.) { vec2 d = (uSunP.xy - vUv) * .11; vec3 g = vec3(0); vec2 u = vUv + d * n; float k = 1.; for (int i = 0; i < 8; i++){ g += texture2D(tB, u).rgb * k; u += d; k *= .86; } b += g * .055 * uSunP.z; }
-      c += b * .085; c *= uExp;
-      /* Sáng tối gắt, bóng ngả xanh rêu, vùng sáng ngả vàng nâu. */
-      if (uLook > .5) { /* tươi và sáng: đường cong phim, giữ màu đậm, nâng nhẹ vùng tối */ c = aces(c * .74); c = pow(c, vec3(1. / 2.2)); float l = dot(c, vec3(.2126, .7152, .0722)), sat = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b)); c = l + (c - l) * (1.24 - .22 * sat); c = c + (1. - c) * c * .06; vec2 q = vUv - .5; c *= 1. - dot(q, q) * .16; c += vec3(.35, .04, 0.) * uHit * dot(q, q) * 1.6; c += (n - .5) * .012; gl_FragColor = vec4(c, 1.); return; }
-      c = aces(c * 1.04); float l = dot(c, vec3(.2126, .7152, .0722)); c = mix(vec3(l), c, 1.12); c *= mix(vec3(.97, 1.0, 1.0), vec3(1.04, 1.0, .93), smoothstep(.05, .7, l)); c = max(c, vec3(0.)); c = mix(c, c * c * (3. - 2. * c), .14);
-      vec2 q = vUv - .5; c *= 1. - dot(q, q) * .34; c += vec3(.35, .04, 0.) * uHit * dot(q, q) * 1.6;
-      c = pow(clamp(c, 0., 1.), vec3(1. / 2.2)); c += (n - .5) * .014; gl_FragColor = vec4(c, 1.); }` });
+      c += b * mix(.13, .12, uLook); c *= uExp;
+      /* Màu neon: vùng tối ngả xanh đêm, vùng sáng ngả vàng cam, màu đậm nhưng không bệt. */
+      c = aces(c * mix(.95, .80, uLook)); c = pow(max(c, vec3(0.)), vec3(1. / 2.2)); float l = dot(c, vec3(.2126, .7152, .0722)), sat = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
+      c = l + (c - l) * (1.34 - .30 * sat); c *= mix(vec3(.90, .99, 1.13), vec3(1.04, 1.0, .97), smoothstep(.08, .62, l)); c += vec3(.0, .006, .020) * (1. - l); c = clamp(c, 0., 1.); c += (1. - c) * c * .10;
+      vec2 q = vUv - .5; c *= 1. - dot(q, q) * .24; c += vec3(.35, .02, .10) * uHit * dot(q, q) * 1.6; c += (n - .5) * .012; gl_FragColor = vec4(c, 1.); }` });
   /** Tỉ lệ độ nét: chỉ vẽ vào một góc của khung có sẵn, không cấp lại bộ nhớ nên không khựng. */
   fine = 1; setFine(f: number) { this.fine = f; const w = Math.round(this.scene.width * f), h = Math.round(this.scene.height * f); this.scene.viewport.set(0, 0, w, h); this.scene.scissor.set(0, 0, w, h); this.scene.scissorTest = f < 1; }
   private prev = new T.Matrix4(); private vp = new T.Matrix4();
