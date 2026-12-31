@@ -6,7 +6,7 @@ import type { Car } from './drive';
 import type { Game } from './game';
 import { World } from './world';
 import { Post } from './post';
-import { Blobs, Debris, Dust, GateMark, Glows, Weather } from './fx';
+import { Blobs, Debris, Dust, GateMark, Glows, Trail, Weather } from './fx';
 import { U, twoLayerShadow } from './shade';
 import { hdr } from './assets';
 export const QS = [{ name: 'Thấp', samples: 0, refl: .25, hi: 0, car: 7, cube: false, blur: false, scale: .75 }, { name: 'Vừa', samples: 2, refl: .35, hi: 20, car: 12, cube: false, blur: true, scale: 1 }, { name: 'Cao', samples: 2, refl: .4, hi: 34, car: 16, cube: true, blur: true, scale: 1 }, { name: 'Tối đa', samples: 4, refl: .75, hi: 60, car: 40, cube: true, blur: true, scale: 1 }];
@@ -14,12 +14,12 @@ const CIV = ['taxi', 'kiri', 'fair84', 'milano', 'shvan', 'lct07', 'phoenix'], R
 /** Sân khấu: mọi thứ thuộc về hình ảnh. Đổi map thì bỏ phố cũ, dựng phố mới, giữ nguyên xe và hậu kỳ. */
 export class Stage {
   r: T.WebGLRenderer; scene = new T.Scene(); cam = new T.PerspectiveCamera(58, 1, .3, 2600); post: Post; city!: City; world!: World; C: any; pc = new PlayerCar(); cop!: Fleet; van!: Fleet; civ: Fleet[] = []; view = 0; ql = 2; t = 0; shake = 0; cyaw = 0; off = new Set<string>(); adapt = true; dpr = 1; fine = 1;
-  private mirror = new T.WebGLRenderTarget(4, 4); private sun: T.DirectionalLight; private carSun: T.DirectionalLight; private glow = new Glows(3800); private dust = new Dust(); private blobs = new Blobs(200); private chips = new Debris(); weather = new Weather(); private gates = [new GateMark(0xffa630), new GateMark(0x3a6a8a), new GateMark(0x3a6a8a), new GateMark(0x3a6a8a)]; private vcam = new T.PerspectiveCamera(); private env: T.WebGLRenderTarget | null = null; private sky: T.Texture | null = null; private tick = 0; private hold = 3; sunInfo: any = {};
+  private mirror = new T.WebGLRenderTarget(4, 4); private sun: T.DirectionalLight; private carSun: T.DirectionalLight; private glow = new Glows(3800); private dust = new Dust(); private blobs = new Blobs(200); private chips = new Debris(); trail = new Trail(); weather = new Weather(); private gates = [new GateMark(0xffa630), new GateMark(0x3a6a8a), new GateMark(0x3a6a8a), new GateMark(0x3a6a8a)]; private vcam = new T.PerspectiveCamera(); private env: T.WebGLRenderTarget | null = null; private sky: T.Texture | null = null; private tick = 0; private hold = 3; sunInfo: any = {};
   constructor(canvas: HTMLCanvasElement) {
     twoLayerShadow(); const r = this.r = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false }); r.toneMapping = T.NoToneMapping; r.outputColorSpace = T.LinearSRGBColorSpace; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.info.autoReset = false; this.post = new Post(r); this.scene.fog = new T.FogExp2(0, .001); this.vcam.layers.disableAll(); this.vcam.layers.enable(REFLECT);
     const mk = (size: number, w: number, near: number, far: number) => { const l = new T.DirectionalLight(0xffffff, 0); l.castShadow = true; l.layers.enable(REFLECT); l.layers.enable(CUBE); l.shadow.mapSize.set(size, size); const c = l.shadow.camera; c.left = c.bottom = -w; c.right = c.top = w; c.near = near; c.far = far; this.scene.add(l, l.target); return l; };
     this.sun = mk(4096, 232, 1, 1300); this.sun.shadow.normalBias = .3; this.carSun = mk(1024, 34, 1, 160); this.carSun.shadow.bias = -.0008; this.carSun.shadow.normalBias = .03; this.carSun.color.set(0);
-    this.scene.add(this.glow.pts, this.dust.pts, this.chips.mesh, this.blobs.mesh, this.weather.group, ...this.gates.map(g => g.group));
+    this.scene.add(this.glow.pts, this.dust.pts, this.chips.mesh, this.trail.mesh, this.blobs.mesh, this.weather.group, ...this.gates.map(g => g.group));
   }
   get lots() { return [this.cop, this.van, ...this.civ]; }
   async cars() { const [, cop, van, ...civ] = await Promise.all([this.pc.load(), Fleet.make('cop', 40), Fleet.make('armored', 12), ...CIV.map(k => Fleet.make(k, 48))]) as [unknown, Fleet, Fleet, ...Fleet[]]; this.cop = cop; this.van = van; this.civ = civ; this.scene.add(this.pc.group, ...this.lots.map(f => f.group)); }
@@ -78,6 +78,7 @@ export class Stage {
     if (me.boosting) for (const e of [-.4, .4]) glow.add(me.x - S * 2.2 + c * e, .45, me.z - c * 2.2 - S * e, .5, 1.0, 2.6, .34 + Math.random() * .16); glow.end();
     const B = (o: Car, w: number, l: number) => ({ x: o.x, z: o.z, yaw: o.yaw, w, l }); this.blobs.set(([B(me, 2.1, 4.6), ...cops.map(k => B(k, 1.9, 5.1)), ...g.rivals.map(k => B(k, 1.9, 4.7)), ...g.traffic.map(o => B(o.c, 1.9, 4.7)), ...g.parked.map(o => B(o.c, 1.9, 4.7))]).filter(o => Math.hypot(o.x - eye.x, o.z - eye.z) < 200).slice(0, 200));
     if (g.L.kind === 'speed') this.gates.forEach((m, i) => m.at(g.state === 'run' ? g.gates[i] : null)); else { this.gates[0].at(g.state === 'run' ? g.target : null); this.gates[1].at(g.state === 'run' ? g.gates[g.gate + 1] : null); this.gates[2].at(null); this.gates[3].at(null); }
+    const way = g.guide(260); this.trail.set(way.pts, way.first);
     this.carSun.position.set(me.x + S * 12, 0, me.z + c * 12).addScaledVector(U.uSun.value, 80); this.carSun.target.position.set(me.x + S * 12, 0, me.z + c * 12); this.carSun.target.updateMatrixWorld();
   }
   /** Card đuối thì hạ độ nét từng nấc (thấp nhất 75%), rảnh thì nâng lại. */
