@@ -1,5 +1,6 @@
 import { Car, aim, bump, type Input } from './drive';
 import { Chase } from './chase';
+import { Fight, STAND, type FootInput } from './fight';
 import { rng, type P2, type World } from './world';
 export type Kind = 'time' | 'race' | 'escape' | 'survive' | 'smash' | 'speed' | 'deliver' | 'block' | 'hot' | 'boss' | 'free';
 export type Level = { n: number; map: number; kind: Kind; seed: number; cops: number; heat: number; rivals: number; skill: number; nodes: number; need: number; limit: number; stars: [number, number]; copTop: number; cool: number; bustTime: number };
@@ -16,6 +17,7 @@ type Rival = Car & { gate: number; jam: number; back: number; fin: number; side:
 export class Game {
   me: Car; chase: Chase; rivals: Rival[] = []; gates: Gate[] = []; gate = 0; t = 0; state: 'run' | 'win' | 'lose' = 'run'; why = ''; stars = 0; count = 0; cargo = 1; msg = ''; msgT = 0; place = 1; path: P2[]; wait = 3; penalty = 0; hits: { x: number; z: number; f: number }[] = [];
   traffic: { c: Car; P: P2[]; n: number }[] = []; parked: { c: Car; k: number; tint: number }[] = []; radar: boolean[] = []; blocks: { x: number; z: number; gap: number }[] = [];
+  /** Trận đánh khi đang xuống xe; null là đang lái. */ foot: Fight | null = null; fights = 0;
   constructor(public w: World, tune: any, public L: Level) {
     const r = rng(L.seed), C = w.C, me = this.me = new Car(tune.player); const long = L.kind === 'speed';
     this.path = w.walk(r, Math.max(3, L.nodes)); const loop = L.kind === 'speed'; if (loop) { const a = Math.min(5, C.blocksX), b = Math.min(5, C.blocksZ), i = Math.floor(r() * (C.blocksX - a + 1)), j = Math.floor(r() * (C.blocksZ - b + 1)); this.path = [[i, j], [i + a, j], [i + a, j + b], [i, j + b]]; } void long;
@@ -41,13 +43,25 @@ export class Game {
   say(m: string) { this.msg = m; this.msgT = 2.2; }
   private end(win: boolean, why: string) { if (this.state !== 'run') return; this.state = win ? 'win' : 'lose'; this.why = why; if (win) { const v = this.L.kind === 'deliver' ? this.time + (1 - this.cargo) * 12 : this.time; this.stars = v <= this.L.stars[0] ? 3 : v <= this.L.stars[1] ? 2 : 1; if (this.L.kind === 'survive') this.stars = this.chase.downs >= 3 ? 3 : this.chase.downs >= 1 ? 2 : 1; } }
   /** Đặt lại xe vào giao lộ gần nhất, phạt 3 giây. */
-  rescue() { const [x, z] = this.w.at(this.w.node(this.me.x, this.me.z)), t = this.target, y = t ? Math.atan2(...((): [number, number] => { const [a, b] = this.w.route(x, z, t.x, t.z); return [a - x, b - z]; })()) : this.me.yaw; this.me.place(x, z, y); this.penalty += 3; this.chase.bust = 0; this.say('Đặt lại xe: phạt 3 giây'); }
+  rescue() { if (this.foot) return; const [x, z] = this.w.at(this.w.node(this.me.x, this.me.z)), t = this.target, y = t ? Math.atan2(...((): [number, number] => { const [a, b] = this.w.route(x, z, t.x, t.z); return [a - x, b - z]; })()) : this.me.yaw; this.me.place(x, z, y); this.penalty += 3; this.chase.bust = 0; this.say('Đặt lại xe: phạt 3 giây'); }
   private passed(c: Car, g: Gate) { return Math.hypot(c.x - g.x, c.z - g.z) < 13; }
   prog(c: Car, gate: number) { const g = this.gates[gate]; return gate * 1000 - (g ? Math.min(900, Math.abs(c.x - g.x) + Math.abs(c.z - g.z)) : 0); }
-  step(dt: number, i: Input) {
+  get wanted() { return this.chase.patrol ? this.chase.level : this.L.heat; }
+  /** Xuống được xe: màn có cảnh sát hoặc chạy tự do, xe gần như đứng yên. */
+  get canExit() { return !this.foot && this.state === 'run' && this.wait <= 0 && this.L.cops > 0 && this.chase.on && this.me.speed < 4; }
+  private around(): Car[] { const me = this.me, by = (c: Car) => Math.hypot(c.x - me.x, c.z - me.z) < 40; return [me, ...[...this.chase.cops, ...this.rivals, ...this.traffic.map(o => o.c), ...this.parked.map(o => o.c)].filter(by)]; }
+  exit() { if (!this.canExit) return false; this.close = this.around(); const f = Fight.open(this.w, this.me, () => this.close, this.wanted, this.L.seed + ++this.fights * 101); if (!f) { this.say('Kẹt cửa, không xuống được'); return false; } this.me.vx = this.me.vz = 0; this.foot = f; this.chase.foot = true; return true; }
+  private close: Car[] = [];
+  private walk(dt: number, i: FootInput) {
+    const f = this.foot!, c = this.chase; this.close = this.around(); if (c.alert) for (const k of c.cops) if (!k.dead && !k.out && !k.board && (k.hunt || k.fixed) && k.speed < 3 && Math.hypot(k.x - this.me.x, k.z - this.me.z) < 16 && f.crew(k)) { k.out = true; k.vx = k.vz = 0; }
+    f.step(dt, i); if (!f.over) return; const down = new Set<Car>(f.foes.map(o => o.car!).filter(k => f.foes.every(o => o.car !== k || o.out))); if (f.over === 'lose') { this.end(false, f.why); return; }
+    c.settle(down); if (down.size) c.bust = f.clear ? 0 : Math.min(c.bust, .4); this.foot = null; c.foot = false;
+  }
+  step(dt: number, i: Input, fi: FootInput = STAND) {
     this.hits.length = 0; this.msgT -= dt; const L = this.L, w = this.w, me = this.me; if (this.wait > 0) { this.wait -= dt; return; } this.t += dt; const run = this.state === 'run';
+    if (this.foot && run) { this.walk(dt, fi); i = PARK; }
     me.step(dt, run ? i : { gas: 0, brake: me.fwd > 1 ? .5 : 0, steer: 0, hand: false, nitro: false }, w.near(me.x, me.z)); this.chase.step(dt, me, 1.6); if (this.chase.note) { this.say(this.chase.note); this.chase.note = ''; }
-    const by = (o: { c: Car }) => Math.abs(o.c.x - me.x) < 300 && Math.abs(o.c.z - me.z) < 300, cars = this.traffic.filter(by); /* xe dân ở xa thì khỏi tính */ for (const k of cars) { const [x, z] = k.P[k.n]; if (Math.hypot(x - k.c.x, z - k.c.z) < 7) k.n = (k.n + 1) % 4; k.c.step(dt, aim(k.c, k.P[k.n][0], k.P[k.n][1], 11), w.near(k.c.x, k.c.z)); }
+    const by = (o: { c: Car }) => Math.abs(o.c.x - me.x) < 300 && Math.abs(o.c.z - me.z) < 300, cars = this.traffic.filter(by); /* xe dân ở xa thì khỏi tính */ for (const k of cars) { const [x, z] = k.P[k.n]; if (Math.hypot(x - k.c.x, z - k.c.z) < 7) k.n = (k.n + 1) % 4; k.c.step(dt, this.foot && Math.hypot(k.c.x - me.x, k.c.z - me.z) < 30 ? PARK : aim(k.c, k.P[k.n][0], k.P[k.n][1], 11), w.near(k.c.x, k.c.z)); }
     this.rivals.forEach((c, n) => this.drive(c, dt, n));
     let hard = me.hit; const all = [...cars, ...this.parked.filter(by)]; for (const o of all) { bump(me, o.c, 1, .5); for (const c of this.chase.cops) if (this.chase.on) bump(c, o.c, 1, .5); for (const c of this.rivals) bump(c, o.c, 1, .5); }
     for (const p of this.parked) { const c = p.c; if (c.vx || c.vz) { c.x += c.vx * dt; c.z += c.vz * dt; const k = Math.exp(-3 * dt); c.vx = Math.abs(c.vx) < .02 ? 0 : c.vx * k; c.vz = Math.abs(c.vz) < .02 ? 0 : c.vz * k; } }
@@ -69,6 +83,7 @@ export class Game {
     const gap = this.prog(this.me, this.gate) - this.prog(c, c.gate), k = .84 + this.L.skill * .18 + Math.max(-.08, Math.min(.05, gap / 6000)); let i = navigate(this.w, c, this.gates, c.gate, k, c.side); c.jam = c.speed < 1.5 ? c.jam + dt : 0; if (c.jam > 1 && c.back <= 0) { c.back = 1; c.jam = 0; } if (c.back > 0) { c.back -= dt; i = { gas: 0, brake: 1, steer: -i.steer, hand: false, nitro: false }; } c.step(dt, i, this.w.near(c.x, c.z)); void n;
   }
 }
+const PARK: Input = { gas: 0, brake: 0, steer: 0, hand: true, nitro: false };
 /** Lái qua dãy cổng: giữ ga khi đi thẳng, phanh trước chỗ rẽ. k là tay nghề 0..1. */
 export function navigate(w: World, c: Car, gates: { x: number; z: number }[], g: number, k = 1, side = 0): Input {
   const t = gates[g], [x, z, see] = w.route(c.x, c.z, t.x, t.z), far = Math.hypot(x - c.x, z - c.z); let corner = 15.5; const nx = see ? gates[g + 1] : t; if (!nx) corner = 99; else { const [u, v] = see ? w.route(x, z, nx.x, nx.z) : [nx.x, nx.z], a = Math.atan2(x - c.x, z - c.z), b = Math.atan2(u - x, v - z), d = Math.abs(Math.atan2(Math.sin(b - a), Math.cos(b - a))); if (d < .3) corner = 99; }
