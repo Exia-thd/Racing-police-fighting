@@ -37,7 +37,7 @@ Năm chặng dưới đây đã làm xong trên nhánh `feat/danh-nhau`. Khác v
 | 4 | Thêm lính khiên, phải phá thế đỡ |
 | 5 | Thêm đội trưởng |
 
-Phím gợi ý khi đi bộ. Khi lái, chuột trái vẫn là nitro và chuột phải vẫn là nhìn sau.
+Phím gợi ý khi đi bộ. Khi lái, chuột mặc định tắt; bật trong Cài đặt thì chuột trái là nitro và chuột phải là nhìn sau.
 
 | Phím | Tác dụng |
 |---|---|

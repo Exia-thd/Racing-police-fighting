@@ -15,10 +15,10 @@ npm run pack:win   # ra exe trong release-win-x64
 | Phím | Tác dụng |
 |---|---|
 | W A S D hoặc mũi tên | Lái |
-| Space | Phanh tay |
-| Shift hoặc chuột trái | Nitro |
-| Rê chuột, lăn chuột | Nhìn quanh, kéo camera gần xa |
-| Chuột phải | Nhìn sau |
+| Bẻ lái + Space (hoặc bẻ lái + S khi đang giữ ga) | Drift. Giữ lái để trượt tiếp, thả lái để thoát và được đẩy vọt; drift nạp nitro |
+| Shift | Nitro |
+| B | Nhìn sau |
+| Chuột | Mặc định không dùng khi lái. Bật trong Cài đặt thì rê để nhìn quanh, trái là nitro, phải là nhìn sau |
 | C, R, Esc | Đổi góc nhìn, đặt lại xe, tạm dừng |
 | F | Xuống xe chống trả khi bị ép dừng |
 | M | Tắt, bật tiếng (chỉnh âm lượng ở màn hình chính hoặc lúc tạm dừng) |

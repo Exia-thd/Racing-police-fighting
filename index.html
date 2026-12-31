@@ -4,12 +4,13 @@
   <div id="task"><b id="tname"></b><span id="tgoal"></span><div id="tnum"></div></div>
   <div id="mid"><div id="arrow" hidden><i></i><span id="dist"></span></div><div id="count"></div><div id="note"></div></div>
   <div id="bust" hidden><span id="bustT">SẮP BỊ BẮT</span><div class="bar"><div id="bustB"></div></div></div>
+  <div id="drift" hidden><b>Drift</b><span id="driftT"></span><small id="driftN"></small></div>
   <div id="ask"></div>
   <div id="foot" hidden><div id="backup"><span id="backT"></span><div class="bar"><div id="backB"></div></div></div><span>Sức</span><div class="bar"><div id="hpB"></div></div></div>
   <div id="speed"><b id="kmh">0</b><span>km/h</span><i id="gear">N</i><div class="bar"><div id="nitro"></div></div></div>
   <div id="heat"><canvas id="map" width="440" height="440"></canvas><div><b id="stars"></b><small id="near"></small></div></div>
   <pre id="perf" hidden></pre>
-  <div id="keys">W A S D lái · Space phanh tay · Shift nitro · C góc nhìn · R đặt lại xe · F xuống xe · M tắt tiếng · Esc tạm dừng · Chuột nhìn quanh, trái nitro, phải nhìn sau, lăn kéo gần xa · 1 2 3 4 đồ họa · F1 thông số · H ẩn dòng này</div>
+  <div id="keys">W A S D lái · Bẻ lái + Space: drift · Shift nitro · B nhìn sau · C góc nhìn · R đặt lại xe · F xuống xe · Esc tạm dừng · H ẩn dòng này</div>
 </div>
 <div id="menu" data-page="home" hidden>
   <section id="p-home" class="page">
@@ -37,8 +38,9 @@
   <section id="p-set" class="page sub" hidden>
     <header><button class="back ghost" type="button">Quay lại</button><h2>Cài đặt</h2></header>
     <div id="opts"><fieldset><legend>Đồ họa</legend><div id="qual"></div></fieldset>
-      <fieldset><legend>Âm thanh</legend><div class="row"><input class="vol" type="range" min="0" max="100" aria-label="Âm lượng"><button class="mute ghost" type="button">Tắt tiếng</button></div></fieldset></div>
-    <div id="help"><div><h3>Lái xe</h3><dl><dt>W A S D</dt><dd>Lái</dd><dt>Space</dt><dd>Phanh tay</dd><dt>Shift, chuột trái</dt><dd>Nitro</dd><dt>Rê chuột, lăn</dt><dd>Nhìn quanh, kéo gần xa</dd><dt>Chuột phải</dt><dd>Nhìn sau</dd><dt>C</dt><dd>Đổi góc nhìn</dd><dt>R</dt><dd>Đặt lại xe</dd><dt>F</dt><dd>Xuống xe khi bị ép dừng</dd><dt>Esc</dt><dd>Tạm dừng</dd></dl></div>
+      <fieldset><legend>Âm thanh</legend><div class="row"><input class="vol" type="range" min="0" max="100" aria-label="Âm lượng"><button class="mute ghost" type="button">Tắt tiếng</button></div></fieldset>
+      <fieldset><legend>Chuột khi lái xe</legend><button id="look" class="ghost" type="button"></button></fieldset></div>
+    <div id="help"><div><h3>Lái xe</h3><dl><dt>W A S D</dt><dd>Lái</dd><dt>Bẻ lái + Space</dt><dd>Drift, giữ phím rẽ để kéo dài</dd><dt>Bẻ lái + S</dt><dd>Drift khi đang giữ ga</dd><dt>Shift</dt><dd>Nitro, drift để nạp</dd><dt>B</dt><dd>Nhìn sau</dd><dt>C</dt><dd>Đổi góc nhìn</dd><dt>R</dt><dd>Đặt lại xe</dd><dt>F</dt><dd>Xuống xe khi bị ép dừng</dd><dt>Esc</dt><dd>Tạm dừng</dd></dl></div>
       <div><h3>Đánh nhau</h3><dl><dt>Chuột trái</dt><dd>Đấm nhẹ, giữ để đấm nặng</dd><dt>Chuột phải</dt><dd>Đỡ, đúng lúc thì phản đòn</dd><dt>Space</dt><dd>Né</dd><dt>E</dt><dd>Vật, kết liễu cạnh xe</dd><dt>F</dt><dd>Lên xe</dd></dl><h3>Chung</h3><dl><dt>1 2 3 4</dt><dd>Mức đồ họa</dd><dt>M</dt><dd>Tắt, bật tiếng</dd><dt>H</dt><dd>Ẩn dòng nhắc phím</dd><dt>F1</dt><dd>Thông số máy</dd></dl></div></div>
   </section>
   <section id="p-cred" class="page sub" hidden>

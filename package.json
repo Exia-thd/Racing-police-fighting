@@ -1,6 +1,6 @@
 {
   "name": "racing-police-fighting",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,7 +9,7 @@
     "preview": "vite preview --port 4301",
     "assets": "node tools/fetch-assets.mjs && node tools/fetch-cars.mjs && node tools/pack-assets.mjs",
     "levels": "node tools/make-levels.mjs",
-    "test:logic": "node tools/make-levels.mjs thu && node tests/start.mjs && node tests/idle.mjs && node tests/patrol.mjs && node tests/fight.mjs && node tests/roam.mjs 1,2,3 60",
+    "test:logic": "node tools/make-levels.mjs thu && node tests/start.mjs && node tests/idle.mjs && node tests/patrol.mjs && node tests/fight.mjs && node tests/drift.mjs && node tests/roam.mjs 1,2,3 60",
     "test:land": "node tests/land.mjs 1-1000",
     "test:game": "node tests/flow.mjs && node tests/foot.mjs && node tests/open.mjs && node tests/all.mjs",
     "bench": "node tests/bench.mjs",

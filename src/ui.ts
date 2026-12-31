@@ -5,9 +5,9 @@ import { KIND, PATROL, RIVALS, type Game, type Level } from './game';
 export const $ = <E extends HTMLElement = HTMLElement>(i: string) => document.getElementById(i) as E;
 const star = (n: number) => '★'.repeat(n) + '☆'.repeat(3 - n), clock = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`;
 /** Sao đã đạt của 100 màn, lưu trong trình duyệt. */
-export class Save { stars: number[] = Array(100).fill(0); q = 2; vol = .7; mute = false; private key = 'rpf.tien-do';
-  constructor() { try { const o = JSON.parse(localStorage.getItem(this.key) ?? '{}'); if (Array.isArray(o.stars)) this.stars = this.stars.map((_, i) => Math.max(0, Math.min(3, Math.floor(+o.stars[i]) || 0))); if ([0, 1, 2, 3].includes(o.q)) this.q = o.q; if (typeof o.vol === 'number' && o.vol >= 0 && o.vol <= 1) this.vol = o.vol; this.mute = o.mute === true; } catch { /* dữ liệu hỏng thì chơi từ đầu */ } }
-  write() { try { localStorage.setItem(this.key, JSON.stringify({ stars: this.stars, q: this.q, vol: this.vol, mute: this.mute })); } catch { /* trình duyệt cấm lưu */ } }
+export class Save { stars: number[] = Array(100).fill(0); q = 2; vol = .7; mute = false; /** dùng chuột lúc lái */ look = false; private key = 'rpf.tien-do';
+  constructor() { try { const o = JSON.parse(localStorage.getItem(this.key) ?? '{}'); if (Array.isArray(o.stars)) this.stars = this.stars.map((_, i) => Math.max(0, Math.min(3, Math.floor(+o.stars[i]) || 0))); if ([0, 1, 2, 3].includes(o.q)) this.q = o.q; if (typeof o.vol === 'number' && o.vol >= 0 && o.vol <= 1) this.vol = o.vol; this.mute = o.mute === true; this.look = o.look === true; } catch { /* dữ liệu hỏng thì chơi từ đầu */ } }
+  write() { try { localStorage.setItem(this.key, JSON.stringify({ stars: this.stars, q: this.q, vol: this.vol, mute: this.mute, look: this.look })); } catch { /* trình duyệt cấm lưu */ } }
   win(n: number, s: number) { this.stars[n - 1] = Math.max(this.stars[n - 1], s); this.write(); }
   open(n: number) { return n % 10 === 1 || /* màn đầu của khu nào cũng mở sẵn */ this.stars[n - 1] > 0 || this.stars[n - 2] > 0 || this.stars[n - 3] > 0; /* kẹt một màn thì vẫn đi tiếp được */ } get next() { const i = this.stars.indexOf(0); return i < 0 ? 100 : i + 1; } }
 export type Page = 'home' | 'camp' | 'land' | 'set' | 'cred';
@@ -39,7 +39,7 @@ export function result(g: Game, best: number) { const L = g.L, c = g.chase, a = 
 export class Hud { private last = new Map<string, string>(); private x = $<HTMLCanvasElement>('map').getContext('2d')!; private n = 0;
   private set(i: string, v: string) { if (this.last.get(i) !== v) { this.last.set(i, v); $(i).textContent = v; } } private vis(i: string, on: boolean) { const e = $(i); if (e.hidden === on) e.hidden = !on; }
   start(L: Level) { this.set('tname', L.kind === 'free' ? KIND.free.name : `Màn ${L.n}: ${L.kind === 'boss' ? 'đấu ' + RIVALS[L.map] : KIND[L.kind].name}`); this.set('tgoal', KIND[L.kind].goal(L)); $('hud').hidden = false; }
-  private keys = ''; /** Thanh sức, đồng hồ tiếp viện và phím gợi ý lúc đi bộ. */
+  private shown: { t: number; gain: number; left: number } | null = null; private keys = ''; /** Thanh sức, đồng hồ tiếp viện và phím gợi ý lúc đi bộ. */
   private feet(g: Game) {
     const f = g.foot, near = g.chase.alert && g.chase.cops.some(k => !k.dead && Math.hypot(k.x - g.me.x, k.z - g.me.z) < 9); this.keys ||= $('keys').textContent!; this.vis('foot', !!f); this.vis('speed', !f); $('ask').className = f ? 'low' : '';
     this.set('keys', f ? 'W A S D đi · Chuột trái đấm nhẹ, giữ để đấm nặng · Chuột phải đỡ, bấm đúng lúc để phản đòn · Space né, né vào xe để trượt qua nắp capo · E vật hoặc kết liễu cạnh xe · F lên xe' : this.keys);
@@ -54,6 +54,7 @@ export class Hud { private last = new Map<string, string>(); private x = $<HTMLC
     const pat = PATROL.has(L.kind), wait = pat && !c.alert; const n = c.on ? c.cops.filter(k => !k.dead && !k.fixed && Math.hypot(k.x - me.x, k.z - me.z) < 60).length : 0; this.set('stars', c.on && L.cops && !wait ? '★'.repeat(pat ? c.level : L.heat) + '☆'.repeat(5 - (pat ? c.level : L.heat)) : ''); this.set('near', !c.on || !L.cops ? '' : wait ? this.patrol(g) : `${n} xe cảnh sát trong 60 m`);
     const hide = !c.relentless && c.alert && c.on && c.lost > .4; this.vis('bust', !g.foot && c.on && (c.bust > .03 || hide)); if (c.bust > .03 || hide) { const safe = c.bust <= .03; $('bust').className = safe ? 'safe' : ''; this.set('bustT', safe ? 'ĐANG MẤT DẤU' : 'SẮP BỊ BẮT'); $('bustB').style.width = Math.min(1, safe ? c.lost / c.cool : c.bust) * 100 + '%'; }
     const t = g.gates[g.aimAt]; this.vis('arrow', !!t && g.state === 'run'); if (t) { const [x, z] = g.w.route(me.x, me.z, t.x, t.z), a = Math.atan2(x - me.x, z - me.z) - yaw; ($('arrow').firstElementChild as HTMLElement).style.transform = `rotate(${(-a * 180 / Math.PI).toFixed(0)}deg)`; this.set('dist', Math.round(Math.hypot(t.x - me.x, t.z - me.z)) + ' m'); }
+    const D = me.drift; if (me.drifted) { this.shown = { ...me.drifted, left: 1.3 }; me.drifted = null; } if (this.shown) { this.shown.left -= 1 / 60; if (this.shown.left <= 0) this.shown = null; } const s = D && D.t > .3 ? D : this.shown; this.vis('drift', !!s && !g.foot); if (s) { this.set('driftT', `${s.t.toFixed(1).replace('.', ',')} giây`); this.set('driftN', `Nitro +${Math.round(s.gain * 100)}%`); $('drift').className = D ? '' : 'done'; }
     if (this.n++ % 2 === 0) this.map(g, yaw);
   }
   private patrol(g: Game) { const me = g.me, d = Math.min(...g.chase.cops.filter(c => !c.dead && !c.fixed).map(c => Math.hypot(c.x - me.x, c.z - me.z))); return d < 200 ? `Cảnh sát đi tuần cách ${Math.round(d / 10) * 10} m${me.speed * 3.6 > LIMIT ? ', bạn đang quá tốc độ' : ''}` : ''; }
