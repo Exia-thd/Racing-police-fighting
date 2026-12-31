@@ -2,7 +2,7 @@
 import fs from 'node:fs'; import path from 'node:path';
 const MODELS = ['modular_urban_apartments_facade','modular_factory_facade','modular_fire_escape','street_lamp_01','street_lamp_02','concrete_road_barrier','fire_hydrant','trashbag','utility_box_01','water_manhole_cover','rollershutter_door','covered_car','modular_electricity_poles'];
 const TEX = ['asphalt_02','asphalt_04','clean_asphalt','concrete_pavement','brick_wall_006','concrete_wall_008','plastered_wall_04'];
-const HDRI = ['industrial_sunset_02_puresky','qwantani_dusk_2_puresky','belfast_sunset_puresky','qwantani_moon_noon_puresky','kloofendal_overcast_puresky','qwantani_night_puresky','qwantani_dawn_puresky','qwantani_noon_puresky','snow_field_puresky','kloppenheim_02_puresky'];
+const HDRI = ['industrial_sunset_02_puresky','qwantani_dusk_2_puresky','belfast_sunset_puresky','qwantani_moon_noon_puresky','kloofendal_overcast_puresky','qwantani_night_puresky','qwantani_dawn_puresky','qwantani_noon_puresky','snow_field_puresky','kloppenheim_02_puresky','kloofendal_48d_partly_cloudy_puresky'];
 const jobs = [];
 const want = (url, f, size) => jobs.push(async () => {
   if (fs.existsSync(f) && (!size || fs.statSync(f).size === size)) return;

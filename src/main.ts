@@ -6,11 +6,18 @@ import { Sound } from './sound';
 import { json, progress } from './assets';
 import { $, Hud, Menu, Save, panel, result } from './ui';
 const Q = new URLSearchParams(location.search), FREE: Omit<Level, 'map' | 'seed'> = { n: 0, kind: 'free', cops: 14, heat: 5, rivals: 0, skill: 0, nodes: 3, need: 0, limit: 0, stars: [0, 0], copTop: .9, cool: 9, bustTime: 3 };
+/** 1000 thế giới mở, mỗi số một map. Giờ trong ngày và thời tiết cũng đổi theo số. */
+const DAY = [
+  { sky: 'kloofendal_48d_partly_cloudy_puresky', sun: [1, .92, .78], sunI: 4.2, env: .9, bg: .8, exp: .9, fog: [.50, .64, .78], fogSun: [.45, .36, .22], fogD: .00030, window: .12 },
+  { sky: 'belfast_sunset_puresky', sun: [1, .70, .42], sunI: 3.4, env: .62, bg: .62, exp: 1.0, fog: [.40, .33, .38], fogSun: [1.0, .45, .18], fogD: .00034, window: .7 },
+  { sky: 'qwantani_dawn_puresky', sun: [1, .74, .52], sunI: 3.2, env: .62, bg: .62, exp: 1.0, fog: [.38, .38, .47], fogSun: [.8, .42, .25], fogD: .00036, window: .6 }];
+const LANDS = new Map<number, any>(), landOf = (n: number) => { let c = LANDS.get(n); if (!c) LANDS.set(n, c = { land: true, seed: n, name: `Thế giới mở số ${n}`, az: [.9, 1.9, 1.35][(n - 1) % 3] + (n * .37) % .5, wet: 0, rain: 0, ground: 'road', lamp: 0, signs: 0, parked: 0, traffic: 44, ...DAY[(n - 1) % 3] }); return c; };
 async function boot() {
   const st = new Stage($<HTMLCanvasElement>('view')), save = new Save(), hud = new Hud(), snd = new Sound(), load = $('load');
   st.adapt = !Q.has('codinh'); st.dpr = +(Q.get('dpr') ?? 1); st.ql = Q.has('q') ? Math.max(0, Math.min(3, +Q.get('q')! || 0)) : save.q; (Q.get('off') ?? '').split(',').forEach(x => x && st.off.add(x));
   progress.on = () => { $('msg').textContent = `Đang tải ${progress.done}/${progress.total}`; $('prog').style.width = progress.done / progress.total * 100 + '%'; };
   const [tune, M, { levels }] = await Promise.all([json('tuning'), json('maps'), json('levels'), st.cars()]) as [any, any, { levels: Level[] }, unknown], maps = M.maps.map((m: any) => ({ ...M.base, ...m })) as any[];
+  const mapOf = (i: number) => i >= 1000 ? landOf(i - 1000) : maps[i];
   let g!: Game, bot: Bot | null = null, mode: 'menu' | 'play' | 'pause' | 'end' = 'menu', frozen = false, busy = false, endT = 0, showPerf = Q.has('auto');
   const K = new Set<string>(), key = (...c: string[]) => c.some(k => K.has(k)) ? 1 : 0, human = (): Input => ({ gas: key('KeyW', 'ArrowUp'), brake: key('KeyS', 'ArrowDown'), steer: key('KeyA', 'ArrowLeft') - key('KeyD', 'ArrowRight'), hand: !!key('Space'), nitro: !!key('ShiftLeft', 'ShiftRight', 'Mouse0') });
   // Đi bộ: phím một lần bấm thì giữ lại tới bước mô phỏng kế tiếp. Chuột trái thả sớm là đấm nhẹ, giữ lâu là đấm nặng.
@@ -19,13 +26,14 @@ async function boot() {
   const leave = () => { if (g.exit()) { K.delete('Mouse0'); K.delete('Space'); st.look2.back = false; } };
   const make = (L: Level) => { g = new Game(st.world, tune, L); st.snap(g); st.shake = 0; endT = 0; acc = 0; tap = {}; held = -1; };
   /** Mở map (nếu khác map đang có) rồi bày màn chơi. */
-  async function enter(L: Level) { if (busy) return false; busy = true; try { if (st.C !== maps[L.map]) { progress.done = progress.total = 0; load.querySelector('h1')!.textContent = maps[L.map].name; load.classList.remove('off'); load.hidden = false; await new Promise(f => setTimeout(f, 60)); await st.open(maps[L.map]); } make(L); st.camera(g, 1); st.dress(g); st.city.update(st.cam, true); st.draw(.016); if (QS[st.ql].cube) st.pc.shoot(st.r, st.scene, true); st.draw(.016); load.classList.add('off'); ft.length = 0; return true; } finally { busy = false; } }
+  async function enter(L: Level) { if (busy) return false; busy = true; try { if (st.C !== mapOf(L.map)) { progress.done = progress.total = 0; load.querySelector('h1')!.textContent = mapOf(L.map).name; load.classList.remove('off'); load.hidden = false; await new Promise(f => setTimeout(f, 60)); await st.open(mapOf(L.map)); } make(L); st.camera(g, 1); st.dress(g); st.city.update(st.cam, true); st.draw(.016); if (QS[st.ql].cube) st.pc.shoot(st.r, st.scene, true); st.draw(.016); load.classList.add('off'); ft.length = 0; return true; } finally { busy = false; } }
   async function play(n: number) { const L = levels[n - 1]; if (!(await enter(L))) return; menu.hide(); panel(null); bot = null; mode = 'play'; hud.start(L); }
   async function free(m: number) { if (!(await enter({ ...FREE, map: m, seed: 7 + m * 31 }))) return; g.wait = 0; menu.hide(); panel(null); bot = null; mode = 'play'; hud.start(g.L); }
-  function home() { panel(null); mode = 'menu'; const m = st.C ? maps.indexOf(st.C) : 0; make({ ...FREE, map: m, seed: 7 + m * 31 }); g.chase.on = false; g.wait = 0; bot = new Bot(g, .8); menu.show(m); }
+  async function home() { if (st.C?.land) { panel(null); await enter({ ...FREE, map: 0, seed: 7 }); } panel(null); mode = 'menu'; const m = st.C ? maps.indexOf(st.C) : 0; make({ ...FREE, map: m, seed: 7 + m * 31 }); g.chase.on = false; g.wait = 0; bot = new Bot(g, .8); menu.show(m); }
   function finish() { mode = 'end'; const L = g.L, win = g.state === 'win'; if (win && L.n && !bot) save.win(L.n, g.stars); const again = (): [string, () => void] => ['Chơi lại', () => L.n ? play(L.n) : free(L.map)]; panel({ title: win ? 'Qua màn' : 'Thua rồi', why: g.why, stars: win ? g.stars : 0, info: result(g, L.n ? save.stars[L.n - 1] : 0), btn: [...(win && L.n && L.n < 100 ? [['Màn tiếp', () => play(L.n + 1)] as [string, () => void]] : []), again(), ['Danh sách màn', home]] }); }
   function pause() { if (mode === 'pause') { panel(null); mode = 'play'; last = performance.now(); return; } if (mode !== 'play') return; mode = 'pause'; K.clear(); held = -1; panel({ title: 'Tạm dừng', btn: [['Chơi tiếp', pause], ['Chơi lại', () => g.L.n ? play(g.L.n) : free(g.L.map)], ['Danh sách màn', home]] }); }
   const quality = (q: number) => { st.ql = save.q = q; save.write(); $<HTMLSelectElement>('qual').value = String(q); st.size(); };
+  const world = (n: number) => free(1000 + Math.max(1, Math.min(1000, Math.round(n) || 1))); $('land').onclick = () => world(+$<HTMLInputElement>('seed').value); $('dice').onclick = () => { $<HTMLInputElement>('seed').value = String(1 + Math.floor(Math.random() * 1000)); };
   const menu = new Menu(maps, levels, save, play, free); $<HTMLSelectElement>('qual').value = String(st.ql); $('qual').onchange = e => quality(+(e.target as HTMLSelectElement).value);
   // Âm lượng: thanh kéo ở menu và lúc tạm dừng dùng chung, phím M tắt mở tiếng.
   const volume = (v: number, off: boolean) => { snd.vol = save.vol = v; snd.mute = save.mute = off; save.write(); for (const e of document.querySelectorAll<HTMLInputElement>('.vol')) e.value = String(Math.round(v * 100)); for (const e of document.querySelectorAll('.mute')) { e.textContent = off ? 'Bật tiếng' : 'Tắt tiếng'; e.setAttribute('aria-pressed', String(off)); } };
@@ -48,8 +56,8 @@ async function boot() {
   // ?map=3 mở sẵn map đó; ?auto cho máy lái giữa vòng vây để đo FPS.
   const m0 = Q.has('map') ? Math.max(0, Math.min(9, +Q.get('map')! || 0)) : Math.floor((save.next - 1) / 10);
   const chaseRun = async (m: number, cops = 8) => { await enter({ ...FREE, map: m, seed: 7 + m * 31, kind: 'survive', need: 1e9, cops, bustTime: 1e9 }); g.wait = 0; bot = new Bot(g, 1); menu.hide(); panel(null); mode = 'play'; hud.start(g.L); };
-  if (Q.has('auto')) await chaseRun(m0, +(Q.get('cop') ?? 8)); else { await enter({ ...FREE, map: m0, seed: 7 + m0 * 31 }); home(); }
+  if (Q.has('land')) { await world(+Q.get('land')!); if (Q.has('auto')) bot = new Bot(g, .8); } else if (Q.has('auto')) await chaseRun(m0, +(Q.get('cop') ?? 8)); else { await enter({ ...FREE, map: m0, seed: 7 + m0 * 31 }); home(); }
   requestAnimationFrame(n => { last = n; frame(n); });
-  (window as any).__g = { st, save, snd, menu, maps, levels, ft, sim, play, free, home, pause, chaseRun, QS, get g() { return g; }, get me() { return g.me; }, get chase() { return g.chase; }, get r() { return st.r; }, get mode() { return mode; }, get cpu() { return clock; }, set: (q: number) => { st.ql = q; st.size(); }, freeze: (b: boolean) => { frozen = b; }, setBot: (b: boolean, k = 1) => { bot = b ? new Bot(g, k) : null; }, place: (x: number, z: number, y: number) => { g.me.place(x, z, y); st.snap(g); } };
+  (window as any).__g = { st, save, snd, menu, maps, levels, ft, sim, play, free, world, home, pause, chaseRun, QS, get g() { return g; }, get me() { return g.me; }, get chase() { return g.chase; }, get r() { return st.r; }, get mode() { return mode; }, get cpu() { return clock; }, set: (q: number) => { st.ql = q; st.size(); }, freeze: (b: boolean) => { frozen = b; }, setBot: (b: boolean, k = 1) => { bot = b ? new Bot(g, k) : null; }, place: (x: number, z: number, y: number) => { g.me.place(x, z, y); st.snap(g); } };
 }
 boot().catch(e => { $('load').hidden = false; $('load').classList.remove('off'); $('msg').textContent = 'Lỗi: ' + e.message; console.error(e); });

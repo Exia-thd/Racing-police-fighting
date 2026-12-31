@@ -4,11 +4,11 @@ export const U = {
   uTime: { value: 0 }, uSun: { value: new T.Vector3(0, .3, 1) }, uSunCol: { value: new T.Color(1, .55, .25) },
   uPol: { value: [new T.Vector3(), new T.Vector3(), new T.Vector3()] }, uPolC: { value: [new T.Color(0), new T.Color(0), new T.Color(0)] },
   uLamp: { value: new T.Vector3(1, .62, .28) }, uFogC: { value: new T.Vector3(.3, .25, .27) }, uFogS: { value: new T.Vector3(1.5, .72, .3) }, uFogD: { value: .0042 }, uWin: { value: 1 }, /* tuyết hoặc cát phủ mặt ngửa: màu và độ dày */ uCover: { value: new T.Vector4(0, 0, 0, 0) },
-  uHead: { value: new T.Vector3() }, uHeadD: { value: new T.Vector3(0, 0, 1) },
+  /* độ cao mặt đất quanh xe, để bóng tối sát đất đúng trên núi */ uGY: { value: 0 }, uHead: { value: new T.Vector3() }, uHeadD: { value: new T.Vector3(0, 0, 1) },
 };
 export const COMMON = /* glsl */`
 varying vec3 vWP; varying vec3 vLP; flat varying float vSeed;
-uniform vec3 uHead, uHeadD, uSun, uLamp, uFogC, uFogS; uniform float uFogD, uWin; uniform vec4 uCover;
+uniform vec3 uHead, uHeadD, uSun, uLamp, uFogC, uFogS; uniform float uFogD, uWin, uGY; uniform vec4 uCover;
 #define uHeadI 1.
 const vec2 uPitch = vec2(92., 74.), uHalf = vec2(37., 28.);
 uniform vec3 uPol[3]; uniform vec3 uPolC[3];
@@ -32,7 +32,7 @@ vec3 extraLight(vec3 p, vec3 n){
   return s;
 }
 vec3 fogIt(vec3 c, vec3 p, vec3 eye){
-  vec3 v = p - eye; float l = length(v); v /= l; float f = 1. - exp(-pow(l * uFogD, 1.25)); f *= mix(1., .45, smoothstep(10., 70., p.y));
+  vec3 v = p - eye; float l = length(v); v /= l; float f = 1. - exp(-pow(l * uFogD, 1.25)); f *= mix(1., .45, smoothstep(10., 70., p.y - uGY));
   float s = max(dot(v, uSun), 0.); return mix(c, uFogC + uFogS * (pow(s, 6.) * .55 + pow(s, 48.) * .8), clamp(f, 0., .96));
 }`;
 const COVER = 'if (uCover.a > 0.) { float cu = inverseTransformDirection(normalize(vNormal), viewMatrix).y; diffuseColor.rgb = mix(diffuseColor.rgb, uCover.rgb * (.8 + .2 * vn(vWP.xz * 1.7)), uCover.a * smoothstep(.45, .8, cu) * smoothstep(.18, .5, vn(vWP.xz * .7) * .7 + vn(vWP.xz * 3.1) * .3)); }';
@@ -40,7 +40,7 @@ type Extra = { uniforms?: Record<string, { value: unknown }>; pars?: string; col
 /** Gắn ánh sáng phố, bóng tối sát đất và sương vào một vật liệu chuẩn của three. */
 export function street<M extends T.MeshStandardMaterial>(m: M, x: Extra = {}): M {
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { uHead: U.uHead, uHeadD: U.uHeadD, uSun: U.uSun, uPol: U.uPol, uPolC: U.uPolC, uLamp: U.uLamp, uFogC: U.uFogC, uFogS: U.uFogS, uFogD: U.uFogD, uWin: U.uWin, uCover: U.uCover }, x.uniforms);
+    Object.assign(s.uniforms, { uHead: U.uHead, uHeadD: U.uHeadD, uSun: U.uSun, uPol: U.uPol, uPolC: U.uPolC, uLamp: U.uLamp, uFogC: U.uFogC, uFogS: U.uFogS, uFogD: U.uFogD, uWin: U.uWin, uCover: U.uCover, uGY: U.uGY }, x.uniforms);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying vec3 vLP; flat varying float vSeed;').replace('#include <project_vertex>', `#include <project_vertex>
       vec4 wpp = vec4(transformed, 1.); vLP = transformed; vSeed = 0.;
       #ifdef USE_INSTANCING
@@ -54,7 +54,7 @@ export function street<M extends T.MeshStandardMaterial>(m: M, x: Extra = {}): M
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + (x.emissive ?? ''))
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>
         vec3 wN = inverseTransformDirection(normal, viewMatrix);
-        ${x.ao === false ? '' : 'float gAO = mix(.42, 1., smoothstep(0., 9., vWP.y)); reflectedLight.indirectDiffuse *= gAO; reflectedLight.indirectSpecular *= mix(.3, 1., smoothstep(0., 14., vWP.y));'}
+        ${x.ao === false ? '' : 'float gAO = mix(.42, 1., smoothstep(0., 9., vWP.y - uGY)); reflectedLight.indirectDiffuse *= gAO; reflectedLight.indirectSpecular *= mix(.3, 1., smoothstep(0., 14., vWP.y - uGY));'}
         reflectedLight.directDiffuse += extraLight(vWP, wN) * diffuseColor.rgb * (1. - metalnessFactor * .7) * .32;`)
       .replace('#include <opaque_fragment>', (x.out ?? '') + '\n#include <opaque_fragment>')
       .replace('#include <fog_fragment>', 'gl_FragColor.rgb = fogIt(gl_FragColor.rgb, vWP, cameraPosition);');

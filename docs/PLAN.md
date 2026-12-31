@@ -7,7 +7,7 @@ Ngày lập: 2026-12-31. Trạng thái: anh đã chọn Three.js. Bản 0.3.0 ch
 - **Ý tưởng:** đua xe đường phố kiểu Need for Speed Most Wanted 2005. Khi bị ép dừng, người chơi không thua ngay mà được xuống xe đánh nhau với cảnh sát để thoát.
 - **Engine:** Three.js, chạy trên trình duyệt. Khi anh nâng máy thì tính chuyển sang Unity hoặc Unreal 5.
 - **Đồ họa trên máy anh (GTX 970M, 3 GB VRAM):** nhắm ngang GTA V mức High, 1080p, 60 FPS, trên một khu phố nhỏ hơn GTA V nhiều. Vượt GTA V thì chỉ làm được ở vài điểm (sơn xe, đường ướt, garage) hoặc trên card mạnh hơn.
-- **Đã làm:** lái, truy đuổi, 10 map, 100 màn, đánh nhau với cảnh sát, âm thanh. **Làm tiếp:** tiền truy nã, garage, nhạc.
+- **Đã làm:** lái, truy đuổi, 10 map, 100 màn, đánh nhau với cảnh sát, âm thanh, bản thử thế giới mở (1000 map sinh từ số). **Làm tiếp:** nhiệm vụ và đánh nhau trong thế giới mở, tiền truy nã, garage, nhạc.
 
 ## 2. Học gì từ Most Wanted 2005
 

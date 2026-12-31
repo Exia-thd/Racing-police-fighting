@@ -42,7 +42,11 @@ Nhân vật trong `public/assets/people`, lấy từ [Microsoft Rocketbox](https
 
 [Poly Haven](https://polyhaven.com/license): mặt tiền chung cư và nhà máy, thang thoát hiểm, đèn đường, rào bê tông, trụ nước, túi rác, tủ điện; các bộ ảnh nhựa đường, gạch, bê tông, vữa; 10 ảnh bầu trời.
 
+Thế giới mở, cũng của Poly Haven: ảnh trong `public/assets/land` lấy từ coast_sand_01, leafy_grass, aerial_rocks_02, forrest_ground_01, clay_roof_tiles_02, painted_plaster_wall, palm_tree_bark, pine_bark, và ảnh lá của fir_tree_01, jacaranda_tree; bầu trời kloofendal_48d_partly_cloudy_puresky.
+
 ## Tự làm
+
+Thế giới mở: địa hình, đường, nhà, cây và biển đều sinh bằng mã (`land.ts`, `build.ts`, `flora.ts`, `scape.ts`).
 
 Toàn bộ âm thanh (động cơ, còi hú, va chạm, lốp, đấm, mưa) tổng hợp bằng mã, không dùng tệp thu âm.
 

@@ -1,5 +1,6 @@
 import { LIMIT } from './chase';
 import { BACKUP } from './fight';
+import type { Land } from './land';
 import { KIND, PATROL, RIVALS, type Game, type Level } from './game';
 export const $ = <E extends HTMLElement = HTMLElement>(i: string) => document.getElementById(i) as E;
 const star = (n: number) => '★'.repeat(n) + '☆'.repeat(3 - n), clock = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`;
@@ -44,7 +45,8 @@ export class Hud { private last = new Map<string, string>(); private x = $<HTMLC
     const x = this.x, N = 440, cx = N / 2, cy = N * .62, me = g.me, w = g.w, C = w.C; this.zoom += (170 + Math.min(150, me.speed * 2.6) - this.zoom) * .06; const k = N * .5 / this.zoom, S = Math.sin(yaw), Q = Math.cos(yaw); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, N, N);
     const P = (a: number, b: number): [number, number] => { const u = a - me.x, v = b - me.z; return [cx + k * (S * v - Q * u), cy - k * (S * u + Q * v)]; };
     x.setTransform(-k * Q, -k * S, k * S, -k * Q, cx + k * (Q * me.x - S * me.z), cy + k * (S * me.x + Q * me.z));
-    const [ni, nj] = w.node(me.x, me.z), R = 6; for (let i = Math.max(0, ni - R); i < Math.min(C.blocksX, ni + R); i++) for (let j = Math.max(0, nj - R); j < Math.min(C.blocksZ, nj + R); j++) { const t = w.kind(i, j), a = C.buildX + 8, b = C.buildZ + 8; x.fillStyle = t === 'lot' ? '#6b5a3aa0' : t === 'tower' ? '#5b6b80c0' : '#ffffff34'; x.fillRect(w.cx(i) - a / 2, w.cz(j) - b / 2, a, b); }
+    if (C.land) { const W = w as unknown as Land, c = W.coast(me.z) - me.x; if (c < 420) { x.fillStyle = '#2b7f9a90'; x.beginPath(); for (let d = -400; d <= 400; d += 50) x.lineTo(W.coast(me.z + d), me.z + d); x.lineTo(me.x + 900, me.z + 400); x.lineTo(me.x + 900, me.z - 400); x.fill(); } x.lineJoin = x.lineCap = 'round'; for (const e of W.edges) { const p = e.p[0], q = e.p[e.p.length >> 1], z = e.p[e.p.length - 1], R = 420; if ([p, q, z].every(o => Math.abs(o[0] - me.x) > R || Math.abs(o[2] - me.z) > R) && e.L < 400) continue; x.strokeStyle = e.kind === 'pass' ? '#ffcf8a' : e.kind === 'street' ? '#ffffff90' : '#ffffffd0'; x.lineWidth = e.w * .9; x.beginPath(); for (let i = 0; i < e.p.length; i += 2) x.lineTo(e.p[i][0], e.p[i][2]); x.lineTo(z[0], z[2]); x.stroke(); } }
+    const [ni, nj] = w.node(me.x, me.z), R = C.land ? -1 : 6; for (let i = Math.max(0, ni - R); i < Math.min(C.blocksX, ni + R); i++) for (let j = Math.max(0, nj - R); j < Math.min(C.blocksZ, nj + R); j++) { const t = w.kind(i, j), a = C.buildX + 8, b = C.buildZ + 8; x.fillStyle = t === 'lot' ? '#6b5a3aa0' : t === 'tower' ? '#5b6b80c0' : '#ffffff34'; x.fillRect(w.cx(i) - a / 2, w.cz(j) - b / 2, a, b); }
     const { pts, first } = g.guide(); if (pts.length > 1) { x.lineJoin = x.lineCap = 'round'; const line = (l: [number, number][], c: string, wd: number) => { if (l.length < 2) return; x.strokeStyle = c; x.lineWidth = wd; x.beginPath(); l.forEach((p, i) => i ? x.lineTo(...p) : x.moveTo(...p)); x.stroke(); }; const later = pts.slice(Math.max(0, first - 1)), now = pts.slice(0, first); line(later, '#0b0a09', 15); line(later, '#1f6fb8', 9); line(now, '#0b0a09', 19); line(now, '#35b4ff', 14); }
     x.setTransform(1, 0, 0, 1, 0, 0);
     /** Thứ ở ngoài khung thì ghim vào mép để vẫn biết hướng. */

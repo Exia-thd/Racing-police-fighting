@@ -38,9 +38,17 @@ Khi đi bộ:
 
 Phải hạ ít nhất nửa số cảnh sát mới lên xe được. Hết sức hoặc hết giờ tiếp viện thì bị bắt.
 
+## Thế giới mở (bản thử)
+
+Ở màn hình chính, nhập số map từ 1 đến 1000 rồi bấm Vào chơi. Mỗi số sinh ra một map 4,8 × 4,8 km có biển, thành phố, ngoại ô và núi; cùng một số luôn ra cùng một map. Vào thẳng khi phát triển: `http://localhost:4300/?land=1`.
+
+Hiện chỉ chạy tự do và bị cảnh sát đuổi. Chưa có nhiệm vụ và chưa xuống xe đánh nhau được ở đây.
+
 ## Kiểm thử
 
 `npm run test:logic` cho máy chơi cả 100 màn và tự đánh tay đôi, không cần đồ họa. `npm run test:game` mở game trong Chrome ẩn, cần `npm run dev` đang chạy. Đặt biến `EXE` là đường dẫn tới file exe để chạy cùng bài test trên bản exe.
+
+`npm run test:land` sinh và soi cả 1000 map (khoảng 10 phút nếu chạy một luồng; chia khoảng số để chạy song song, ví dụ `node tests/land.mjs 1-125`). Đặt `KHONGANH=1` để không xuất ảnh bản đồ. `node tests/roam.mjs` cho máy lái thử, `node tests/open.mjs` lái bằng phím trong Chrome ẩn.
 
 Sửa sức xe, map hoặc luật chơi thì chạy lại `npm run levels`.
 

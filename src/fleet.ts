@@ -3,7 +3,7 @@ import { model } from './assets';
 import { dentable, street } from './shade';
 import { REFLECT } from './city';
 /** Một chiếc xe nhìn từ phía dựng hình. */
-export type Pose = { x: number; y: number; z: number; yaw: number; pitch: number; roll: number; steer: number; spin: number; tint?: T.Color; brake?: number; dmg?: number[] };
+export type Pose = { x: number; y: number; z: number; yaw: number; pitch: number; roll: number; steer: number; spin: number; tint?: T.Color; brake?: number; dmg?: number[]; /** độ dốc mặt đường dọc và ngang */ tp?: number; tr?: number };
 const paintColor = `#ifdef USE_INSTANCING_COLOR
   { float mx = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)), mn = min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b)); vec3 tn = vColor; }
 #endif`;
@@ -25,8 +25,8 @@ class Lot {
     for (const p of parts) { const wheel = /^wheel/.test(p.name); p.geo.setAttribute('aDmg', new T.InstancedBufferAttribute(new Float32Array(max * (wheel ? 16 : 4)), 4)); const i = new T.InstancedMesh(p.geo, mats.get(p.mat.name)!, wheel ? max * 4 : max); i.userData.wheel = wheel; i.frustumCulled = false; i.count = 0; i.receiveShadow = true; i.renderOrder = -1; i.castShadow = lo && /body|paint|glass|tire|rim|material_26/i.test(p.mat.name); if (lo && (wheel ? false : /body|paint|glass|light|material_26/i.test(p.mat.name))) i.layers.enable(REFLECT); i.setColorAt(0, W); this.all.push(i); } }
   fill(l: Pose[], far: number) {
     this.n = l.length; this.farN = far;
-    l.forEach((p, k) => { e.set(p.pitch, p.yaw, p.roll, 'YXZ'); q.setFromEuler(e); v.set(p.x, p.y, p.z); B.compose(v, q, one); const r = this.info.wheels as number[][];
-      e.set(0, p.yaw, 0); G.makeRotationY(p.yaw).setPosition(p.x, p.y, p.z);
+    l.forEach((p, k) => { e.set(p.pitch - (p.tp ?? 0), p.yaw, p.roll + (p.tr ?? 0), 'YXZ'); q.setFromEuler(e); v.set(p.x, p.y, p.z); B.compose(v, q, one); const r = this.info.wheels as number[][];
+      G.makeRotationFromEuler(e.set(-(p.tp ?? 0), p.yaw, p.tr ?? 0, 'YXZ')).setPosition(p.x, p.y, p.z);
       const hurt = p.dmg ?? OK; for (const i of this.all) if (!i.userData.wheel) { i.geometry.attributes.aDmg.setXYZW(k, hurt[0], hurt[1], hurt[2], hurt[3]); i.setMatrixAt(k, B); i.setColorAt(k, p.tint ?? W); } else for (let w = 0; w < 4; w++) { const c = r[w]; e.set(p.spin * (c[0] > 0 ? 1 : -1), (c[2] > 0 ? p.steer : 0) + (c[0] > 0 ? 0 : Math.PI), 0, 'YXZ'); q.setFromEuler(e); v.fromArray(c); M.compose(v, q, one).premultiply(G); i.setMatrixAt(k * 4 + w, M); } });
     for (const i of this.all) { i.instanceMatrix.needsUpdate = true; if (!i.userData.wheel) i.geometry.attributes.aDmg.needsUpdate = true; if (i.instanceColor) i.instanceColor.needsUpdate = true; } this.pass(false);
   }
