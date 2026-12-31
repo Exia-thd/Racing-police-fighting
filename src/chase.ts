@@ -6,7 +6,7 @@ export const LIMIT = 80;
 /** Đội cảnh sát: đi tuần, thấy vi phạm thì đuổi, báo vị trí cho nhau qua bộ đàm, mất dấu thì toả ra tìm rồi quay lại đi tuần. */
 export class Chase {
   cops: Cop[] = []; on = true; seen = { x: 0, z: 0, vx: 0, vz: 0 }; lost = 0; /** thời gian đã mất dấu */ cool = 9; evaded = false; bust = 0; bustTime = 3; downs = 0; sight = 75; relentless = true; private r = rng(5);
-  /** true: mở màn ở trạng thái đi tuần, cắt đuôi xong lại đi tuần. */ patrol = false; alert = true; level = 1; maxLevel = 5; note = ''; /** người chơi đang ở ngoài xe: thanh BẮT đứng yên */ foot = false; private hot = 0; private join = 0; private calm = 0;
+  /** true: mở màn ở trạng thái đi tuần, cắt đuôi xong lại đi tuần. */ patrol = false; alert = true; level = 1; maxLevel = 5; note = ''; /** người chơi đang ở ngoài xe: thanh BẮT đứng yên */ foot = false; /** còn bao lâu cảnh sát chưa nhận ra xe cướp */ hide = 0; private hot = 0; private join = 0; private calm = 0;
   constructor(private w: World, private t: any, n: number, private top = 1, private hp = 34) { for (let i = 0; i < n; i++) this.add(); }
   private add(fixed = false) { const c = Object.assign(new Car({ ...this.t, topSpeed: this.t.topSpeed * this.top, accel: this.t.accel * (.35 + .65 * this.top) }, 5, 2), { hp: this.hp, max: this.hp, dead: 0, fixed, stuck: 0, back: 0, goal: null, hunt: true, from: null, to: null, eye: 0, out: false, empty: false, board: 0 }) as Cop; this.cops.push(c); return c; }
   /** Rải xe đi tuần khắp map, cách người chơi một quãng. */
@@ -23,13 +23,13 @@ export class Chase {
   block(x: number, z: number, alongX: boolean, gap: number) { for (const s of [-6.1, -.6, 4.9]) { const o = s + (gap > 0 ? -1.4 : 2.6); if (Math.abs(o - gap * 4.9) < 3.4) continue; const c = this.add(true); alongX ? c.place(x, z + o, 0) : c.place(x + o, z, Math.PI / 2); } }
   get active() { return this.on && this.alert ? this.cops.filter(c => !c.dead && !c.fixed && c.hunt).length : 0; }
   step(dt: number, p: Car, mass = 1) {
-    if (!this.on) return; let see = this.relentless, close = 0; this.calm = Math.max(0, this.calm - dt);
+    if (!this.on) return; this.hide = Math.max(0, this.hide - dt); let see = this.relentless && !this.hide, close = 0; this.calm = Math.max(0, this.calm - dt);
     if (!this.alert) { this.bust = 0; if (!this.calm) for (const c of this.cops) if (!c.dead) { const why = this.spots(c, p, dt); if (why) { this.raise(p, why, c); break; } } }
     if (this.alert) {
-      for (const c of this.cops) if (!c.dead) { const d = Math.hypot(p.x - c.x, p.z - c.z); if (d < 9) close++; if (!c.fixed && (!see || !c.hunt) && (d < 14 || (d < this.sight && this.w.sees(c.x, c.z, p.x, p.z)))) { see = true; c.hunt = true; } }
+      for (const c of this.cops) if (!c.dead) { const d = Math.hypot(p.x - c.x, p.z - c.z); if (d < 9) close++; if (!this.hide && !c.fixed && (!see || !c.hunt) && (d < 14 || (d < this.sight && this.w.sees(c.x, c.z, p.x, p.z)))) { see = true; c.hunt = true; } }
       if (see) { this.lost = 0; this.evaded = false; Object.assign(this.seen, { x: p.x, z: p.z, vx: p.vx, vz: p.vz }); } else { this.lost += dt; if (this.lost > .6) { this.seen.vx *= 1 - dt; this.seen.vz *= 1 - dt; } if (this.lost < 2.2) { this.seen.x += this.seen.vx * dt; this.seen.z += this.seen.vz * dt; } if (this.lost >= this.cool) this.evaded = true; }
       if (this.patrol) this.escalate(dt, p, see);
-      if (!this.foot) this.bust = close && p.speed < 4 ? Math.min(1, this.bust + dt / this.bustTime * (close > 1 ? 1 : .6)) : Math.max(0, this.bust - dt * .8);
+      if (!this.foot) this.bust = close && !this.hide && p.speed < 4 ? Math.min(1, this.bust + dt / this.bustTime * (close > 1 ? 1 : .6)) : Math.max(0, this.bust - dt * .8);
     }
     this.cops.forEach((c, i) => {
       const S = this.w.near(c.x, c.z); if (c.dead) { c.dead += dt; c.step(dt, IDLE, S); if (c.dead > 9 && !c.fixed) { c.dead = 0; c.empty = false; c.hp = c.max; c.mend(); if (this.alert && c.hunt) this.bring(c, p); else this.park(c, p); } return; }
@@ -43,7 +43,7 @@ export class Chase {
       if (c.back > 0) { c.back -= dt; k = { gas: 0, brake: 1, steer: -k.steer, hand: false, nitro: false }; } else { c.stuck = c.speed < 1.5 && d > 9 ? c.stuck + dt : 0; if (c.stuck > 1.1) { c.back = 1; c.stuck = 0; } }
       c.step(dt, k, S); if (this.relentless && !this.foot && Math.hypot(p.x - c.x, p.z - c.z) > 150) this.bring(c, p);
     });
-    for (let i = 0; i < this.cops.length; i++) { const c = this.cops[i], h = bump(p, c, mass, c.fixed ? .7 : .8); if (h > 3.5 && !c.dead) { this.raise(p, 'Bạn vừa húc xe cảnh sát!', c); this.hurt(c, h); } for (let j = i + 1; j < this.cops.length; j++) { const q = bump(c, this.cops[j]); if (q > 11) { this.hurt(c, q * .4); this.hurt(this.cops[j], q * .4); } } }
+    for (let i = 0; i < this.cops.length; i++) { const c = this.cops[i], h = bump(p, c, mass, c.fixed ? .7 : .8); if (h > 3.5 && !c.dead) { this.hide = 0; /* húc xe họ là lộ */ this.raise(p, 'Bạn vừa húc xe cảnh sát!', c); this.hurt(c, h); } for (let j = i + 1; j < this.cops.length; j++) { const q = bump(c, this.cops[j]); if (q > 11) { this.hurt(c, q * .4); this.hurt(this.cops[j], q * .4); } } }
   }
   /** Càng đuổi lâu, càng hạ nhiều xe thì càng nhiều sao và càng đông xe nhập cuộc. Cắt đuôi xong thì cả đội về đi tuần. */
   private escalate(dt: number, p: Car, see: boolean) {
@@ -53,6 +53,8 @@ export class Chase {
   }
   /** Hết trận đánh: xe có người bị gục thì nằm lại, xe còn người thì chờ họ lên xe. */
   settle(down: Set<Car>) { for (const c of this.cops) if (c.out) { c.out = false; if (!down.has(c)) c.board = 2.5; else if (!c.dead) { c.dead = .001; c.empty = true; } } }
+  /** Xe này bị người chơi lấy mất: chiếc thay thế sẽ vào từ chỗ khác. */
+  lose(car: Car) { const c = this.cops.find(c => c === car); if (c) { c.out = false; c.fixed = false; c.dead = 8.99; c.empty = true; } }
   private hurt(c: Cop, h: number) { if (c.dead || c.fixed) return; c.hp -= h; if (c.hp <= 0) { c.dead = .001; this.downs++; } }
   private go(c: Car, tx: number, tz: number, v: number, hunt: boolean) { const [x, z, see] = this.w.route(c.x, c.z, tx, tz), far = Math.hypot(x - c.x, z - c.z); return aim(c, x, z, see ? v : Math.min(hunt ? 99 : 16, Math.max(14, Math.sqrt(22 * Math.max(0, far - 6)) + 12))); }
   /** Gọi xe khác vào ở giao lộ phía sau người chơi. */

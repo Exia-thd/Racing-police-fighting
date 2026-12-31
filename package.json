@@ -9,8 +9,8 @@
     "preview": "vite preview --port 4301",
     "assets": "node tools/fetch-assets.mjs && node tools/fetch-cars.mjs && node tools/pack-assets.mjs",
     "levels": "node tools/make-levels.mjs",
-    "test:logic": "node tools/make-levels.mjs thu && node tests/start.mjs && node tests/idle.mjs && node tests/patrol.mjs",
-    "test:game": "node tests/flow.mjs && node tests/all.mjs",
+    "test:logic": "node tools/make-levels.mjs thu && node tests/start.mjs && node tests/idle.mjs && node tests/patrol.mjs && node tests/fight.mjs",
+    "test:game": "node tests/flow.mjs && node tests/foot.mjs && node tests/all.mjs",
     "bench": "node tests/bench.mjs",
     "pack:win": "npm run build && node tools/pack-win.mjs"
   },
