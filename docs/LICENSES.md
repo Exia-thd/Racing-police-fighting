@@ -48,11 +48,13 @@ Thế giới mở, cũng của Poly Haven: ảnh trong `public/assets/land` lấ
 
 Thế giới mở: địa hình, đường, nhà, cây và biển đều sinh bằng mã (`land.ts`, `build.ts`, `flora.ts`, `scape.ts`).
 
+Ảnh khu phố trong `public/assets/maps`: chụp từ chính game.
+
 Toàn bộ âm thanh (động cơ, còi hú, va chạm, lốp, đấm, mưa) tổng hợp bằng mã, không dùng tệp thu âm.
 
 Tháp kính, container, biển hiệu, cổng, mưa, tuyết, cát và mọi hiệu ứng đều vẽ bằng mã.
 
 ## Cần làm trước khi phát hành
 
-- Thêm trang ghi công trong game cho các mô hình CC-BY.
+- Trang Ghi công trong menu đã có; đổi mô hình thì sửa cả ở đó (`index.html`, mục `p-cred`).
 - Mở lại trang nguồn từng xe để chép đúng tên mô hình và xác nhận giấy phép chưa đổi.

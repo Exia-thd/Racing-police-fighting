@@ -4,11 +4,12 @@ export const U = {
   uTime: { value: 0 }, uSun: { value: new T.Vector3(0, .3, 1) }, uSunCol: { value: new T.Color(1, .55, .25) },
   uPol: { value: [new T.Vector3(), new T.Vector3(), new T.Vector3()] }, uPolC: { value: [new T.Color(0), new T.Color(0), new T.Color(0)] },
   uLamp: { value: new T.Vector3(1, .62, .28) }, uFogC: { value: new T.Vector3(.3, .25, .27) }, uFogS: { value: new T.Vector3(1.5, .72, .3) }, uFogD: { value: .0042 }, uWin: { value: 1 }, /* tuyết hoặc cát phủ mặt ngửa: màu và độ dày */ uCover: { value: new T.Vector4(0, 0, 0, 0) },
+  /* bóng nắng toàn map của thế giới mở: ảnh độ cao bóng; tâm x z của vùng bóng nét, bật tắt, độ đậm bóng mây */ uFar: { value: null as T.Texture | null }, uFarC: { value: new T.Vector4(0, 0, 0, 0) },
   /* độ cao mặt đất quanh xe, để bóng tối sát đất đúng trên núi */ uGY: { value: 0 }, uHead: { value: new T.Vector3() }, uHeadD: { value: new T.Vector3(0, 0, 1) },
 };
 export const COMMON = /* glsl */`
 varying vec3 vWP; varying vec3 vLP; flat varying float vSeed;
-uniform vec3 uHead, uHeadD, uSun, uLamp, uFogC, uFogS; uniform float uFogD, uWin, uGY; uniform vec4 uCover;
+uniform vec3 uHead, uHeadD, uSun, uLamp, uFogC, uFogS; uniform float uFogD, uWin, uGY; uniform vec4 uCover, uFarC; uniform sampler2D uFar;
 #define uHeadI 1.
 const vec2 uPitch = vec2(92., 74.), uHalf = vec2(37., 28.);
 uniform vec3 uPol[3]; uniform vec3 uPolC[3];
@@ -31,6 +32,12 @@ vec3 extraLight(vec3 p, vec3 n){
   s += vec3(1., .93, .8) * uHeadI * smoothstep(.86, .985, c) * (.25 + max(-dot(n, d), 0.) * 2.) * 26. / (l * l * .5 + 22.);
   return s;
 }
+/* Nắng còn lại tại một điểm: bóng núi, bóng nhà ở xa và bóng mây trôi. */
+float farSun(vec3 p, float t){
+  float s = 1.; vec2 u = p.xz / 4808. + .5; if (max(abs(p.x), abs(p.z)) < 2396.) { vec2 h = texture2D(uFar, u).rg; float hill = smoothstep(-2.5, 2., p.y + 1.2 - h.r), all_ = smoothstep(-2.5, 2., p.y + .6 - h.g); s = mix(hill, min(hill, all_), smoothstep(195., 232., distance(p.xz, uFarC.xy))); }
+  if (uFarC.w <= 0. || s <= 0.) return s;
+  vec2 q = (p.xz + uSun.xz / max(uSun.y, .2) * (500. - p.y)) / 620. + t * vec2(.012, .007); float c = vn(q) * .68 + vn(q * 3.1 + 5.) * .32; return s * (1. - uFarC.w * smoothstep(.52, .68, c));
+}
 vec3 fogIt(vec3 c, vec3 p, vec3 eye){
   vec3 v = p - eye; float l = length(v); v /= l; float f = 1. - exp(-pow(l * uFogD, 1.25)); f *= mix(1., .45, smoothstep(10., 70., p.y - uGY));
   float s = max(dot(v, uSun), 0.); return mix(c, uFogC + uFogS * (pow(s, 6.) * .55 + pow(s, 48.) * .8), clamp(f, 0., .96));
@@ -40,14 +47,14 @@ type Extra = { uniforms?: Record<string, { value: unknown }>; pars?: string; col
 /** Gắn ánh sáng phố, bóng tối sát đất và sương vào một vật liệu chuẩn của three. */
 export function street<M extends T.MeshStandardMaterial>(m: M, x: Extra = {}): M {
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { uHead: U.uHead, uHeadD: U.uHeadD, uSun: U.uSun, uPol: U.uPol, uPolC: U.uPolC, uLamp: U.uLamp, uFogC: U.uFogC, uFogS: U.uFogS, uFogD: U.uFogD, uWin: U.uWin, uCover: U.uCover, uGY: U.uGY }, x.uniforms);
+    Object.assign(s.uniforms, { uHead: U.uHead, uHeadD: U.uHeadD, uSun: U.uSun, uPol: U.uPol, uPolC: U.uPolC, uLamp: U.uLamp, uFogC: U.uFogC, uFogS: U.uFogS, uFogD: U.uFogD, uWin: U.uWin, uCover: U.uCover, uGY: U.uGY, uFar: U.uFar, uFarC: U.uFarC, uClock: U.uTime }, x.uniforms);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying vec3 vLP; flat varying float vSeed;').replace('#include <project_vertex>', `#include <project_vertex>
       vec4 wpp = vec4(transformed, 1.); vLP = transformed; vSeed = 0.;
       #ifdef USE_INSTANCING
         wpp = instanceMatrix * wpp; vSeed = fract(instanceMatrix[3].x * .137 + instanceMatrix[3].z * .311) * 97.;
       #endif
       vWP = (modelMatrix * wpp).xyz;`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + COMMON + (x.pars ?? ''))
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uClock;\n' + COMMON + (x.pars ?? ''))
       .replace('#include <map_fragment>', '#include <map_fragment>\n' + (x.color ?? '') + (x.cover ? COVER : ''))
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + (x.rough ?? ''))
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + (x.normal ?? ''))
@@ -55,6 +62,7 @@ export function street<M extends T.MeshStandardMaterial>(m: M, x: Extra = {}): M
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>
         vec3 wN = inverseTransformDirection(normal, viewMatrix);
         ${x.ao === false ? '' : 'float gAO = mix(.42, 1., smoothstep(0., 9., vWP.y - uGY)); reflectedLight.indirectDiffuse *= gAO; reflectedLight.indirectSpecular *= mix(.3, 1., smoothstep(0., 14., vWP.y - uGY));'}
+        if (uFarC.z > .5) { float fs = farSun(vWP, uClock); reflectedLight.directDiffuse *= fs; reflectedLight.directSpecular *= fs; }
         reflectedLight.directDiffuse += extraLight(vWP, wN) * diffuseColor.rgb * (1. - metalnessFactor * .7) * .32;`)
       .replace('#include <opaque_fragment>', (x.out ?? '') + '\n#include <opaque_fragment>')
       .replace('#include <fog_fragment>', 'gl_FragColor.rgb = fogIt(gl_FragColor.rgb, vWP, cameraPosition);');

@@ -40,7 +40,7 @@ Phải hạ ít nhất nửa số cảnh sát mới lên xe được. Hết sứ
 
 ## Thế giới mở (bản thử)
 
-Ở màn hình chính, nhập số map từ 1 đến 1000 rồi bấm Vào chơi. Mỗi số sinh ra một map 4,8 × 4,8 km có biển, thành phố, ngoại ô và núi; cùng một số luôn ra cùng một map. Vào thẳng khi phát triển: `http://localhost:4300/?land=1`.
+Ở màn hình chính, vào Thế giới mở, chọn số map từ 1 đến 1000 (có bản đồ xem trước) rồi bấm Vào chơi. Mỗi số sinh ra một map 4,8 × 4,8 km có biển, thành phố, ngoại ô và núi; cùng một số luôn ra cùng một map. Vào thẳng khi phát triển: `http://localhost:4300/?land=1`.
 
 Hiện chỉ chạy tự do và bị cảnh sát đuổi. Chưa có nhiệm vụ và chưa xuống xe đánh nhau được ở đây.
 
@@ -53,5 +53,7 @@ Hiện chỉ chạy tự do và bị cảnh sát đuổi. Chưa có nhiệm vụ
 Sửa sức xe, map hoặc luật chơi thì chạy lại `npm run levels`.
 
 Nhân vật và động tác: `node tools/fetch-people.mjs` tải tệp gốc vào `raw`, `node tools/pack-people.mjs` đóng gói vào `public/assets/people`. Chỉ cần khi đổi nhân vật.
+
+Ảnh khu phố trong menu: `node tools/shoot-maps.mjs`, chụp lại khi đổi đồ họa.
 
 Kế hoạch: [docs/PLAN.md](docs/PLAN.md). Nguồn mô hình và giấy phép: [docs/LICENSES.md](docs/LICENSES.md).

@@ -2,7 +2,7 @@
 import fs from 'node:fs'; import { open, sleep } from './lib.mjs'; fs.mkdirSync('tests/out', { recursive: true });
 const { b, g, errors } = await open('?q=0&codinh&map=0', { w: 1366, h: 768 }); let bad = 0; const ok = (n, v, x = '') => { console.log(v ? 'ĐẠT ' : 'HỎNG', n, x); if (!v) bad++; };
 const E = (f, ...a) => g.evaluate(f, ...a), until = (f, ms = 8000) => g.waitForFunction(f, { timeout: ms, polling: 30 }).then(() => true, () => false), shot = n => g.screenshot({ path: `tests/out/foot-${n}.jpg`, type: 'jpeg', quality: 88 }), txt = i => g.$eval('#' + i, e => e.textContent);
-await g.click('#free'); await until('__g.mode === "play"');
+await g.click('#m-camp'); await g.click('#free'); await until('__g.mode === "play"');
 /** Dựng cảnh: xe mình dừng giữa đường, xe cảnh sát áp sát với số sao cho trước. */
 const scene = (level, men = 1) => E(async (level, men) => { await __g.free(0); const G = __g.g, w = G.w, C = G.chase, x = w.roadX(2) - 3, z = w.roadZ(2) + 34; __g.place(x, z, 0); C.maxLevel = level; C.raise(G.me, 'thử'); C.level = level; C.hot = (level - 1) * 22 + 1; C.join = 1e9; C.cops.forEach((c, i) => { c.hunt = i < men; if (i < men) { c.place(x + (i % 2 ? 5 : -.5), z - 7.5 - (i >> 1) * 7, 0); } else c.place(w.roadX(7), w.roadZ(i % 7), 0); }); }, level, men);
 await scene(1); ok('gợi ý phím F khi bị ép dừng', await until('/Xuống xe/.test(document.getElementById("ask").textContent)', 5000), await txt('ask'));

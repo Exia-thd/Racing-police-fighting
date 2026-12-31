@@ -1,0 +1,11 @@
+import { GRID, Land, SIZE } from './land';
+/** Vẽ bản đồ thế giới mở nhìn từ trên xuống, chạy ở luồng phụ. Vẽ đúng map sẽ chơi, không phải hình minh họa. */
+const N = 900, P = (v: number) => (v + SIZE / 2) / SIZE * N, mix = (a: number[], b: number[], t: number) => a.map((v, i) => v + (b[i] - v) * Math.max(0, Math.min(1, t)));
+onmessage = (e: MessageEvent<number>) => {
+  const seed = e.data, w = new Land({ land: true, seed }), c = new OffscreenCanvas(GRID, GRID), x = c.getContext('2d')!, im = x.createImageData(GRID, GRID), H = w.H; let peak = 0;
+  for (let i = 0; i < GRID; i++) for (let j = 0; j < GRID; j++) { const h = H[i * GRID + j], hx = H[Math.min(GRID - 1, i + 1) * GRID + j], hz = H[i * GRID + Math.min(GRID - 1, j + 1)], d = w.coast(j * SIZE / (GRID - 1) - SIZE / 2) - (i * SIZE / (GRID - 1) - SIZE / 2), k = ((GRID - 1 - j) * GRID + i) * 4; peak = Math.max(peak, h); let q = d < 0 ? mix([70, 168, 172], [16, 58, 82], -d / 420) : d < 75 ? [222, 202, 158] : mix(mix([104, 124, 66], [58, 84, 42], h / 120), [128, 118, 100], (h - 210) / 160); if (d >= 75) { q = mix(q, [142, 138, 126], w.town[i * GRID + j] * .75); const s = 1 + ((h - hx) * .055 + (hz - h) * .055); q = q.map(v => v * Math.max(.45, Math.min(1.45, s))); } im.data.set([q[0], q[1], q[2], 255], k); }
+  x.putImageData(im, 0, 0); const o = new OffscreenCanvas(N, N), g = o.getContext('2d')!; g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, N, N); g.lineJoin = g.lineCap = 'round';
+  const roof: Record<string, string> = { tower: '#3d5870', deco: '#c98aa0', condo: '#cbb492', house: '#a8573c', shed: '#6d7478' }; for (const l of w.lots) { g.save(); g.translate(P(l.x), N - P(l.z)); g.rotate(l.yaw); g.fillStyle = roof[l.type] ?? '#888'; const u = l.w / SIZE * N, v = l.d / SIZE * N; g.fillRect(-u / 2, -v / 2, u, v); g.restore(); }
+  for (const [col, extra] of [['#1a1713', 1.6], ['', 0]] as [string, number][]) for (const r of w.edges) { g.strokeStyle = col || (r.kind === 'pass' ? '#ffc56b' : '#f1ece0'); g.lineWidth = (r.kind === 'street' ? 1.1 : 1.9) + extra; g.beginPath(); for (const p of r.p) g.lineTo(P(p[0]), N - P(p[2])); g.stroke(); }
+  const bmp = o.transferToImageBitmap(); (postMessage as (m: unknown, t: Transferable[]) => void)({ seed, bmp, peak, km: w.edges.reduce((a, r) => a + r.L, 0) / 1000, homes: w.lots.length }, [bmp]);
+};
